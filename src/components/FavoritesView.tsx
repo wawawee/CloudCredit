@@ -5,6 +5,7 @@ import {
   Bookmark,
   BookmarkCheck,
   CalendarClock,
+  CalendarPlus,
   Cloud,
   Columns2,
   List,
@@ -21,6 +22,11 @@ import {
   type UserBookmarkRecord,
 } from '../types/deals.ts';
 import { buildFavoriteComparisons, formatUsd } from '../utils/dealLogic.ts';
+import {
+  buildFavoriteCalendarEvent,
+  buildIcsCalendar,
+  downloadIcsFile,
+} from '../utils/calendarExport.ts';
 import { SpotlightCard } from './SpotlightCard.tsx';
 
 interface FavoritesViewProps {
@@ -153,6 +159,23 @@ export function FavoritesView({
     );
   };
 
+  const exportableCalendarEvents = useMemo(
+    () =>
+      allComparisons
+        .map((item) => buildFavoriteCalendarEvent(item))
+        .filter((ev): ev is NonNullable<typeof ev> => ev !== null),
+    [allComparisons],
+  );
+
+  const handleExportAllFavoritesIcs = () => {
+    if (exportableCalendarEvents.length === 0) return;
+    const ics = buildIcsCalendar(
+      exportableCalendarEvents,
+      'DevDeal Radar — Favoriter & Deadlines',
+    );
+    downloadIcsFile(ics, 'devdeal-favoriter-deadlines.ics');
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -165,16 +188,28 @@ export function FavoritesView({
             Samla utvalda välkomsterbjudanden, jämför villkor sida vid sida mellan molnleverantörer och bevaka egna utgångsdatum.
           </p>
         </div>
-        {!isSignedIn && (
-          <button
-            type="button"
-            onClick={onRequestSignIn}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.09] transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
-          >
-            <LogIn className="w-3.5 h-3.5 text-[#0369A1] dark:text-sky-400" />
-            Logga in för molnsynk
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {exportableCalendarEvents.length > 0 && (
+            <button
+              type="button"
+              onClick={handleExportAllFavoritesIcs}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.09] transition-colors whitespace-nowrap shrink-0"
+            >
+              <CalendarPlus className="w-3.5 h-3.5 text-[#0369A1] dark:text-sky-400" />
+              Exportera deadlines (.ics)
+            </button>
+          )}
+          {!isSignedIn && (
+            <button
+              type="button"
+              onClick={onRequestSignIn}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-white/[0.09] transition-colors whitespace-nowrap shrink-0"
+            >
+              <LogIn className="w-3.5 h-3.5 text-[#0369A1] dark:text-sky-400" />
+              Logga in för molnsynk
+            </button>
+          )}
+        </div>
       </div>
 
       {/* 4-column Aceternity Spotlight KPI strip */}
@@ -484,6 +519,28 @@ export function FavoritesView({
                           </div>
 
                           <div className="flex items-center gap-1.5 pt-1 sm:pt-0">
+                            {effectiveExpiryDate && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const ev = buildFavoriteCalendarEvent({
+                                    deal,
+                                    bookmark,
+                                    effectiveExpiryDate,
+                                    expirySource,
+                                    daysLeft,
+                                  });
+                                  if (!ev) return;
+                                  const ics = buildIcsCalendar([ev], `DevDeal — ${deal.vendorName}`);
+                                  downloadIcsFile(ics, `devdeal-${deal.slug}.ics`);
+                                }}
+                                title="Lägg in påminnelse (30/14/3 dgr) i kalender (.ics)"
+                                aria-label={`Exportera kalenderpåminnelse för ${deal.vendorName}`}
+                                className="p-2 rounded-lg border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.1] hover:text-[#0369A1] dark:hover:text-sky-300 transition-colors"
+                              >
+                                <CalendarPlus className="w-4 h-4" />
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => onClaimDeal(deal)}

@@ -4,6 +4,7 @@ import {
   Check,
   ExternalLink,
   Loader2,
+  Plus,
   Search,
   Sparkles,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ interface DeepResearchViewProps {
   savedReports: SavedResearchReport[];
   onRequestSignIn: () => void;
   onReportSaved: (report: SavedResearchReport) => void;
+  onImportFinding: (rawText: string, sourceHint: string) => void;
 }
 
 const RESEARCH_PRESETS = [
@@ -48,6 +50,7 @@ export function DeepResearchView({
   savedReports,
   onRequestSignIn,
   onReportSaved,
+  onImportFinding,
 }: DeepResearchViewProps) {
   const [topic, setTopic] = useState('');
   const [starting, setStarting] = useState(false);
@@ -272,21 +275,45 @@ export function DeepResearchView({
             </div>
 
             {statusData.status === 'completed' && statusData.reportMarkdown && (
-              <button
-                type="button"
-                onClick={handleSaveReport}
-                disabled={saving || savedSuccess}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/[0.09] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
-              >
-                {saving ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : savedSuccess ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                ) : (
-                  <BookmarkPlus className="w-3.5 h-3.5 text-[#0369A1] dark:text-sky-400" />
-                )}
-                {savedSuccess ? 'Sparad i PostgreSQL' : 'Spara rapport'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const citationList = statusData.citations
+                      .slice(0, 6)
+                      .map((c) => `- ${c.title || c.url}: ${c.url}`)
+                      .join('\n');
+                    const payload = [
+                      `Djupanalys-uppdrag: ${activeQuery}`,
+                      statusData.reportMarkdown.slice(0, 2600),
+                      citationList ? `Källor:\n${citationList}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join('\n\n');
+                    onImportFinding(payload, 'Deep Research-rapport');
+                  }}
+                  className="btn-luxe-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-[#0369A1] text-white hover:bg-[#075985] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Importera fynd till katalog
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSaveReport}
+                  disabled={saving || savedSuccess}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/[0.09] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+                >
+                  {saving ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : savedSuccess ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                  ) : (
+                    <BookmarkPlus className="w-3.5 h-3.5 text-[#0369A1] dark:text-sky-400" />
+                  )}
+                  {savedSuccess ? 'Sparad i PostgreSQL' : 'Spara rapport'}
+                </button>
+              </div>
             )}
           </div>
 
@@ -393,13 +420,36 @@ export function DeepResearchView({
                 {viewingSaved.query}
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => setViewingSaved(null)}
-              className="text-xs font-medium text-[#0369A1] dark:text-sky-400 hover:underline whitespace-nowrap shrink-0"
-            >
-              Stäng sparad rapport
-            </button>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const citationList = viewingSaved.citations
+                    .slice(0, 6)
+                    .map((c) => `- ${c.title || c.url}: ${c.url}`)
+                    .join('\n');
+                  const payload = [
+                    `Sparad djupanalys: ${viewingSaved.query}`,
+                    viewingSaved.reportMarkdown.slice(0, 2600),
+                    citationList ? `Källor:\n${citationList}` : '',
+                  ]
+                    .filter(Boolean)
+                    .join('\n\n');
+                  onImportFinding(payload, 'Sparad Deep Research-rapport');
+                }}
+                className="btn-luxe-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#0369A1] text-white hover:bg-[#075985] transition-colors whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Importera fynd
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewingSaved(null)}
+                className="text-xs font-medium text-[#0369A1] dark:text-sky-400 hover:underline whitespace-nowrap shrink-0"
+              >
+                Stäng sparad rapport
+              </button>
+            </div>
           </div>
           <div className="p-5 space-y-5">
             <MarkdownContent content={viewingSaved.reportMarkdown} />

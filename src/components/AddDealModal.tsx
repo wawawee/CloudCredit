@@ -17,6 +17,7 @@ interface AddDealModalProps {
   isOpen: boolean;
   isSignedIn: boolean;
   initialRawText?: string;
+  initialSourceLabel?: string;
   onClose: () => void;
   onRequestSignIn: () => void;
   onDealCreated: (deal: DealRecord) => void;
@@ -26,6 +27,7 @@ export function AddDealModal({
   isOpen,
   isSignedIn,
   initialRawText = '',
+  initialSourceLabel = 'Manuell inmatning',
   onClose,
   onRequestSignIn,
   onDealCreated,
@@ -48,7 +50,7 @@ export function AddDealModal({
   const [valueDisplay, setValueDisplay] = useState('');
   const [conditionsSummary, setConditionsSummary] = useState('');
   const [pitfallWarning, setPitfallWarning] = useState('');
-  const [sourceLabel, setSourceLabel] = useState('Manuell inmatning');
+  const [sourceLabel, setSourceLabel] = useState(initialSourceLabel);
   const [bootstrappedOk, setBootstrappedOk] = useState(true);
   const [requiresVc, setRequiresVc] = useState(false);
   const [requiresRegisteredCompany, setRequiresRegisteredCompany] = useState(false);
@@ -57,10 +59,12 @@ export function AddDealModal({
   const [dataTrainingOptInRequired, setDataTrainingOptInRequired] = useState(false);
 
   useEffect(() => {
-    if (initialRawText) {
+    if (isOpen) {
       setRawText(initialRawText);
+      setSourceLabel(initialSourceLabel || 'Manuell inmatning');
+      setError(null);
     }
-  }, [initialRawText]);
+  }, [isOpen, initialRawText, initialSourceLabel]);
 
   if (!isOpen) return null;
 

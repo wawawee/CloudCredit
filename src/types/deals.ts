@@ -163,6 +163,18 @@ export interface ChatMessageItem {
   createdAt: string;
 }
 
+export type ExaSearchPreset = 'all' | 'community' | 'newsletters' | 'official_perks';
+
+export interface ExaSearchResult {
+  title: string;
+  url: string;
+  domain: string;
+  publishedDate: string | null;
+  author: string | null;
+  snippet: string;
+  highlights: string[];
+}
+
 export const CLOUD_PROVIDER_LABELS: Record<CloudProvider, string> = {
   aws: 'AWS',
   azure: 'Azure',

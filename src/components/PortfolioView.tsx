@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import {
   AlertTriangle,
   CalendarClock,
+  CalendarPlus,
   CheckSquare,
   Loader2,
   Plus,
@@ -10,18 +11,26 @@ import {
 } from 'lucide-react';
 import type { DealRecord, UserClaimRecord } from '../types/deals.ts';
 import { daysUntilDate, formatUsd } from '../utils/dealLogic.ts';
+import {
+  buildClaimCalendarEvent,
+  buildIcsCalendar,
+  downloadIcsFile,
+} from '../utils/calendarExport.ts';
 import { authFetch } from '../lib/firebase.ts';
 import { SpotlightCard } from './SpotlightCard.tsx';
+import { RunwayPlannerSection } from './RunwayPlannerSection.tsx';
 
 interface PortfolioViewProps {
   deals: DealRecord[];
   claims: UserClaimRecord[];
+  favoriteDealIds: number[];
   isSignedIn: boolean;
   preselectedDeal: DealRecord | null;
   onClearPreselectedDeal: () => void;
   onRequestSignIn: () => void;
   onClaimAdded: (claim: UserClaimRecord) => void;
   onClaimDeleted: (claimId: number) => void;
+  onSelectDeal?: (deal: DealRecord) => void;
 }
 
 const SWEDISH_CHECKLIST = [
@@ -66,12 +75,14 @@ const SWEDISH_CHECKLIST = [
 export function PortfolioView({
   deals,
   claims,
+  favoriteDealIds,
   isSignedIn,
   preselectedDeal,
   onClearPreselectedDeal,
   onRequestSignIn,
   onClaimAdded,
   onClaimDeleted,
+  onSelectDeal,
 }: PortfolioViewProps) {
   const [showForm, setShowForm] = useState(false);
   const [dealId, setDealId] = useState<string>('');
@@ -338,16 +349,32 @@ export function PortfolioView({
 
       {/* Active Credits Table */}
       <div className="specular-top bg-white dark:bg-[#0D121D]/90 border border-slate-200 dark:border-white/[0.08] rounded-xl backdrop-blur-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-white/[0.08] flex items-center justify-between gap-4">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <CalendarClock className="w-4 h-4 text-[#0369A1] dark:text-sky-400" />
             <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white">
               Bevakade krediter ({claims.length})
             </h2>
           </div>
-          <span className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Totalt aktivt: {formatUsd(totalClaimedUsd)}
-          </span>
+          <div className="flex items-center gap-3">
+            {claims.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const events = claims.map(buildClaimCalendarEvent);
+                  const ics = buildIcsCalendar(events, 'DevDeal Radar — Aktiverade Krediter');
+                  downloadIcsFile(ics, 'devdeal-kreditlarm.ics');
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.09] transition-colors whitespace-nowrap"
+              >
+                <CalendarPlus className="w-3.5 h-3.5 text-[#0369A1] dark:text-sky-400" />
+                Exportera larm (.ics)
+              </button>
+            )}
+            <span className="font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Totalt aktivt: {formatUsd(totalClaimedUsd)}
+            </span>
+          </div>
         </div>
 
         {!isSignedIn ? (
@@ -439,19 +466,34 @@ export function PortfolioView({
                         )}
                       </td>
                       <td className="py-3.5 pl-3 pr-5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(claim.id)}
-                          disabled={deletingId === claim.id}
-                          aria-label={`Ta bort bevakning för ${claim.accountAlias}`}
-                          className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-red-700 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-500/15 transition-colors"
-                        >
-                          {deletingId === claim.id ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="w-4 h-4" />
-                          )}
-                        </button>
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const ev = buildClaimCalendarEvent(claim);
+                              const ics = buildIcsCalendar([ev], `DevDeal — ${claim.accountAlias}`);
+                              downloadIcsFile(ics, `devdeal-larm-${claim.accountAlias}.ics`);
+                            }}
+                            title="Exportera 30/14/3-dagars påminnelse (.ics)"
+                            aria-label={`Exportera kalenderlarm för ${claim.accountAlias}`}
+                            className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-[#0369A1] dark:hover:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-500/15 transition-colors"
+                          >
+                            <CalendarPlus className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(claim.id)}
+                            disabled={deletingId === claim.id}
+                            aria-label={`Ta bort bevakning för ${claim.accountAlias}`}
+                            className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-red-700 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-500/15 transition-colors"
+                          >
+                            {deletingId === claim.id ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -461,6 +503,13 @@ export function PortfolioView({
           </div>
         )}
       </div>
+
+      {/* 24-Month Credit Runway Planner */}
+      <RunwayPlannerSection
+        deals={deals}
+        favoriteDealIds={favoriteDealIds}
+        onSelectDeal={onSelectDeal}
+      />
 
       {/* Swedish 7-Day Action Plan & Cost-Trap Checklist */}
       <SpotlightCard className="p-5 sm:p-6 space-y-4">

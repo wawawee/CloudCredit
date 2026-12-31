@@ -37,11 +37,13 @@ import {
   transcribeUploadedAudio,
   verifyDealLiveWithGoogleSearch,
 } from './src/server/gemini.ts';
+import { isExaConfigured, searchDealsWithExa } from './src/server/exa.ts';
 import { canonicalizeUrl, inferCloudProvider, isSafeHttpUrl } from './src/utils/dealLogic.ts';
 import {
   CLOUD_PROVIDER_ORDER,
   type ChatModelId,
   type CloudProvider,
+  type ExaSearchPreset,
   type UserProfile,
 } from './src/types/deals.ts';
 
@@ -325,6 +327,52 @@ async function startServer() {
       res
         .status(500)
         .json({ error: getErrorMessage(error, 'Live-verifiering med Google Sök misslyckades.') });
+    }
+  });
+
+  // =========================================================================
+  // 3b. Exa Neural Deal Radar (server-side EXA_API_KEY)
+  // =========================================================================
+  app.get('/api/search/exa/status', (_req, res) => {
+    res.json({ configured: isExaConfigured() });
+  });
+
+  app.post('/api/search/exa', async (req, res) => {
+    try {
+      const query = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+      if (query.length < 2 || query.length > 400) {
+        res.status(400).json({ error: 'Ange en sökfråga på mellan 2 och 400 tecken.' });
+        return;
+      }
+
+      const rawPreset = typeof req.body?.preset === 'string' ? req.body.preset : 'all';
+      const validPresets: ExaSearchPreset[] = [
+        'all',
+        'community',
+        'newsletters',
+        'official_perks',
+      ];
+      const preset: ExaSearchPreset = validPresets.includes(rawPreset as ExaSearchPreset)
+        ? (rawPreset as ExaSearchPreset)
+        : 'all';
+
+      const numResults =
+        typeof req.body?.numResults === 'number' && Number.isFinite(req.body.numResults)
+          ? Math.max(1, Math.min(10, Math.round(req.body.numResults)))
+          : 6;
+
+      const recentDays =
+        typeof req.body?.recentDays === 'number' && Number.isFinite(req.body.recentDays)
+          ? Math.max(7, Math.min(730, Math.round(req.body.recentDays)))
+          : 365;
+
+      const results = await searchDealsWithExa({ query, preset, numResults, recentDays });
+      res.json({ results, query, preset });
+    } catch (error: unknown) {
+      console.error('POST /api/search/exa failed:', error);
+      res
+        .status(500)
+        .json({ error: getErrorMessage(error, 'Exa-sökningen misslyckades.') });
     }
   });
 

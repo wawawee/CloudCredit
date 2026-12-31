@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bookmark,
   BookmarkCheck,
+  CalendarPlus,
   Check,
   Copy,
   ExternalLink,
@@ -18,6 +19,11 @@ import {
   type LiveVerificationResult,
 } from '../types/deals.ts';
 import { daysUntilDate, formatUsd, isSafeHttpUrl } from '../utils/dealLogic.ts';
+import {
+  buildDealDeadlineCalendarEvent,
+  buildIcsCalendar,
+  downloadIcsFile,
+} from '../utils/calendarExport.ts';
 import { MarkdownContent } from './MarkdownContent.tsx';
 
 interface DealInspectorDrawerProps {
@@ -156,13 +162,28 @@ export function DealInspectorDrawer({
 
           {/* Urgent deadline warning if applicable */}
           {daysLeft !== null && daysLeft >= 0 && (
-            <div className="p-4 rounded-lg border border-red-200 dark:border-rose-500/30 bg-red-50/70 dark:bg-rose-950/35 text-sm text-red-900 dark:text-rose-200">
-              <p className="font-semibold">
-                Ansökningsdeadline om {daysLeft} dagar ({deal.offerDeadlineAt?.slice(0, 10)})
-              </p>
-              <p className="text-xs text-red-800 dark:text-rose-300/90 mt-1">
-                Förbered bolagspaket (org.nr, aktiv hemsida och företagsmejl) i god tid före stängning.
-              </p>
+            <div className="p-4 rounded-lg border border-red-200 dark:border-rose-500/30 bg-red-50/70 dark:bg-rose-950/35 text-sm text-red-900 dark:text-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="font-semibold">
+                  Ansökningsdeadline om {daysLeft} dagar ({deal.offerDeadlineAt?.slice(0, 10)})
+                </p>
+                <p className="text-xs text-red-800 dark:text-rose-300/90 mt-1">
+                  Förbered bolagspaket (org.nr, aktiv hemsida och företagsmejl) i god tid före stängning.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const ev = buildDealDeadlineCalendarEvent(deal);
+                  if (!ev) return;
+                  const ics = buildIcsCalendar([ev], `DevDeal — ${deal.vendorName}`);
+                  downloadIcsFile(ics, `devdeal-deadline-${deal.slug}.ics`);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-red-300 dark:border-rose-400/35 bg-white dark:bg-rose-950/60 text-red-900 dark:text-rose-100 hover:bg-red-50 dark:hover:bg-rose-900/50 transition-colors whitespace-nowrap shrink-0 self-start sm:self-center"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" />
+                Kalender (.ics)
+              </button>
             </div>
           )}
 

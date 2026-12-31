@@ -132,7 +132,14 @@ export default function App() {
   const [selectedDeal, setSelectedDeal] = useState<DealRecord | null>(null);
   const [addDealOpen, setAddDealOpen] = useState(false);
   const [addDealInitialText, setAddDealInitialText] = useState('');
+  const [addDealSourceLabel, setAddDealSourceLabel] = useState('Manuell inmatning');
   const [preselectedClaimDeal, setPreselectedClaimDeal] = useState<DealRecord | null>(null);
+
+  const handleOpenImportModal = useCallback((rawText: string, sourceHint: string) => {
+    setAddDealInitialText(rawText);
+    setAddDealSourceLabel(sourceHint);
+    setAddDealOpen(true);
+  }, []);
 
   // Semantic search state (shared so Audio view can trigger Catalog match seamlessly)
   const [semanticResults, setSemanticResults] = useState<SemanticMatchResult[] | null>(null);
@@ -403,21 +410,28 @@ export default function App() {
 
         {renderSidebarLinks()}
 
-        <div className="p-4 border-t border-slate-200 dark:border-white/[0.08] text-xs text-slate-500 dark:text-slate-400 space-y-1">
-          <p className="font-medium text-slate-700 dark:text-slate-200">Aktiv profil</p>
-          <p>
-            {profile.entityType === 'swedish_ab'
-              ? 'Svenskt AB'
-              : profile.entityType === 'student'
-                ? 'Student'
-                : 'Soloutvecklare'}{' '}
-            ·{' '}
-            {profile.fundingStage === 'bootstrapped'
-              ? 'Utan VC'
-              : profile.fundingStage === 'pre_seed'
-                ? 'Pre-seed'
-                : 'Inkl. VC'}
-          </p>
+        <div className="p-4 border-t border-slate-200 dark:border-white/[0.08] text-xs text-slate-500 dark:text-slate-400 space-y-3">
+          <div className="space-y-1">
+            <p className="font-medium text-slate-700 dark:text-slate-200">Aktiv profil</p>
+            <p>
+              {profile.entityType === 'swedish_ab'
+                ? 'Svenskt AB'
+                : profile.entityType === 'student'
+                  ? 'Student'
+                  : 'Soloutvecklare'}{' '}
+              ·{' '}
+              {profile.fundingStage === 'bootstrapped'
+                ? 'Utan VC'
+                : profile.fundingStage === 'pre_seed'
+                  ? 'Pre-seed'
+                  : 'Inkl. VC'}
+            </p>
+          </div>
+          <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between">
+            <span className="font-display text-[11px] font-semibold tracking-wider uppercase text-slate-400 dark:text-slate-500">
+              Jinderman Labs
+            </span>
+          </div>
         </div>
       </aside>
 
@@ -451,6 +465,11 @@ export default function App() {
               </button>
             </div>
             {renderSidebarLinks(() => setMobileMenuOpen(false))}
+            <div className="p-4 border-t border-slate-200 dark:border-white/[0.08]">
+              <span className="font-display text-[11px] font-semibold tracking-wider uppercase text-slate-400 dark:text-slate-500">
+                Jinderman Labs
+              </span>
+            </div>
           </div>
         </div>
       )}
@@ -559,6 +578,7 @@ export default function App() {
               onSelectDeal={(deal) => setSelectedDeal(deal)}
               onOpenAddDeal={() => {
                 setAddDealInitialText('');
+                setAddDealSourceLabel('Manuell inmatning');
                 setAddDealOpen(true);
               }}
               onNavigateToVoice={() => setActiveTab('audio')}
@@ -596,6 +616,7 @@ export default function App() {
             <PortfolioView
               deals={deals}
               claims={claims}
+              favoriteDealIds={bookmarks.map((b) => b.dealId)}
               isSignedIn={Boolean(user)}
               preselectedDeal={preselectedClaimDeal}
               onClearPreselectedDeal={() => setPreselectedClaimDeal(null)}
@@ -604,6 +625,7 @@ export default function App() {
               onClaimDeleted={(claimId) =>
                 setClaims((prev) => prev.filter((c) => c.id !== claimId))
               }
+              onSelectDeal={(deal) => setSelectedDeal(deal)}
             />
           )}
 
@@ -614,6 +636,7 @@ export default function App() {
               savedReports={savedReports}
               onRequestSignIn={() => void handleSignIn()}
               onReportSaved={(report) => setSavedReports((prev) => [report, ...prev])}
+              onImportFinding={handleOpenImportModal}
             />
           )}
 
@@ -623,6 +646,7 @@ export default function App() {
               isSignedIn={Boolean(user)}
               messages={chatMessages}
               onMessagesChange={setChatMessages}
+              onImportFinding={handleOpenImportModal}
             />
           )}
 
@@ -632,13 +656,18 @@ export default function App() {
                 setActiveTab('catalog');
                 void handleRunSemanticSearch(transcript);
               }}
-              onExtractDealFromTranscript={(transcript) => {
-                setAddDealInitialText(transcript);
-                setAddDealOpen(true);
-              }}
+              onExtractDealFromTranscript={(transcript) =>
+                handleOpenImportModal(transcript, 'Rösttranskribering')
+              }
             />
           )}
         </main>
+
+        <footer className="lg:hidden px-4 sm:px-6 pb-5 pt-2 flex justify-end">
+          <span className="font-display text-[11px] font-semibold tracking-wider uppercase text-slate-400 dark:text-slate-500">
+            Jinderman Labs
+          </span>
+        </footer>
       </div>
 
       {/* Deal Detail Inspector Drawer */}
@@ -660,6 +689,7 @@ export default function App() {
         isOpen={addDealOpen}
         isSignedIn={Boolean(user)}
         initialRawText={addDealInitialText}
+        initialSourceLabel={addDealSourceLabel}
         onClose={() => setAddDealOpen(false)}
         onRequestSignIn={() => void handleSignIn()}
         onDealCreated={(created) => {
