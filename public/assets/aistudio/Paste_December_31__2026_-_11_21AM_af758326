@@ -1,0 +1,771 @@
+# Strategisk plan och GitHub Spec Kit för automatiserad deal-bevakning inom DevOps, AI och mjukvaruutveckling
+
+För att systematiskt fånga upp de bästa erbjudandena inom DevOps, AI och mjukvaruutveckling krävs två samverkande delar: en **strategisk spelplan** som skiljer direkt uthämtbara utvecklarkrediter från riskkapitallåsta rubriksiffror, samt en **automatiserad bevakningspipeline** som kontinuerligt skannar kreatörssponsringar, nyhetsbrev, öppna GitHub-listor, hackathons och prissidor. Denna rapport levererar båda delarna i ett färdigt paket — först en operativ handlingsplan med källkarta, svenska och europeiska program samt kostnadsfällor, följt av ett komplett, körklart **GitHub Spec Kit** för verktyget **DevDeal Radar** som automatiserar inhämtning, extraktion, verifiering och agent-åtkomst via Model Context Protocol (MCP).
+
+Förutsättningarna för både molnkrediter och automatiserad datainsamling har förändrats i grunden under 2025–2026, vilket gör äldre guider och enkla skrapningsskript snabbt obrukbara. AWS ersatte i juli 2025 sitt klassiska 12-månaders gratislager med en kreditmodell där konton på gratisplanen stängs efter sex månader, Microsoft lade ned varumärket *Founders Hub* till förmån för hårda användningsmilstolpar, Reddit stängde nya publika API-ansökningar den 31 oktober 2026 inför nedstängning av kvarvarande publik åtkomst i mars 2027, och YouTube blockerar nu rutinmässigt transkriptförfrågningar från molnservrar. Genom att i stället kombinera nyckelfria RSS-flöden, batchade officiella API-anrop, e-postrouting på Cloudflare, ETag-cachat GitHub-lyssnande, Exas kostnadsfria månadskrediter ($10/mån) och deterministisk förfiltrering före moderna lättvikts-LLM:er kan ett modellerat bevakningssystem för 25 YouTube-kanaler, 10 podcasts, 6 nyhetsbrev, 5 GitHub-listor och 50 prissidor drivas för **$0,15–$0,31 per månad** — samtidigt som upphovsrätt, plattformsvillkor och skydd mot prompt-injektion upprätthålls.
+
+---
+
+## Del 1: Strategisk plan för att hitta och stapla DevOps- och AI-deals
+
+### Deal-ekosystemets sex värdeskikt
+
+De flesta utvecklare och mindre team går miste om stora besparingar eftersom de bara bevakar ett av skikten — antingen tillfälliga YouTube-koder eller de största molnjättarnas välkomstsidor. En heltäckande strategi arbetar i stället parallellt i sex distinkta skikt som fyller olika roller i en utvecklingsstack:
+
+1. **Eviga gratislager (Always Free):** Infrastruktur med permanenta månads- eller dagskvoter utan slutdatum — exempelvis Cloudflare Workers/R2/D1, Google Cloud Run, Turso, Neon och Oracle Always Free. Dessa utgör den långsiktiga ryggraden för egna verktyg och prototyper.
+2. **Månatligen förnyade API- och utvecklarkrediter:** Tjänster som fyller på en rullande pott varje månad för agentbygge och experimenterande, såsom Exas Starter-plan ($10/mån utan betalkort), Modals $5–$30/mån och Firecrawls 1 000 krediter/mån.
+3. **Välkomstbonusar (Free Trials):** Kortlivade provkrediter för nya molnkonton — AWS ($100 + upp till $100 via aktiviteter), Google Cloud ($300 i 90 dagar), Azure ($200 i 30 dagar) och Oracle Cloud ($300 i 30 dagar) — som främst bör användas för korta arkitekturtester före en startup-ansökan.
+4. **Kreatörs- och nyhetsbrevskoder (Creator & Newsletter Deals):** Tidsbegränsade rabatter och testkrediter hos profiler som Fireship, NetworkChuck, DevOps & AI Toolkit och nyhetsbrev som TLDR eller Bytes.dev — ofta den enda vägen till rabatt på nya AI-kodverktyg, agentsandlådor, VPS och DevOps-SaaS.
+5. **Hackathon-krediter och lanseringserbjudanden:** Snabba kampanjkuponger via Devpost, Lablab.ai (samt dess systerplattform Starfield Labs), Show HN och Product Hunt, där leverantörer betalar för att utvecklare ska testa nya agenter och API:er.
+6. **Startup-program och europeiska offentliga resurser:** Här finns det största kapitalvärdet — från $1 000–$20 000 i self-serve-krediter utan investerare upp till $150 000–$350 000 med partner eller milstolpar, i Sverige kompletterat av kostnadsfria europeiska GPU-timmar via Sweden AI Factory (Mimer) och kontantbidrag från Vinnova och NCSC.
+
+### Molnkrediter och startup-program: Verkligheten bakom rubriksiffrorna
+
+En avgörande felkälla i deal-jakten är att blanda ihop *rubrikvärden* med *direkt tillgängliga krediter*. Nästan alla sexsiffriga paket skyddas av behörighetsgrindar som skiljer egenfinansierade (bootstrapped) bolag och soloutvecklare från riskkapitalbackade startups. Visualiseringen nedan sätter maximala rubrikkrediter bredvid vad som faktiskt går att hämta utan investerare i slutet av 2026, och illustrerar dessutom betalningsklippan år två i Google Clouds Scale-program.
+
+
+
+Granskar man de enskilda villkoren bakom de tre hyperscalerna framträder konkreta regeländringar från 2025–2026 som ofta fäller ansökningar eller utlöser oväntade avbrott.
+
+Hos **AWS** försvann det traditionella 12-månaders gratispaketet för EC2, RDS och S3 den 15 juli 2025. Enligt tekniska genomgångar av AWS nya Free Tier får nya konton i stället **$100 i startkrediter** plus upp till **$100 extra** genom fem aktiviteter (skapa en EC2-instans, köra en modell i Bedrock playground, sätta upp en kostnadsbudget, bygga en Lambda-webbapp och skapa en RDS-databas), där fyra av aktiviteterna löpande drar vanliga serviceavgifter från startkrediten och endast kostnadsbudgeten är helt avgiftsfri. Väljer du *Free Plan* löper kontot ut efter 6 månader eller när krediterna tar slut och stängs automatiskt — data behålls i 90 dagar men kräver uppgradering till *Paid Plan* för att laddas ned — och ansluter du kontot till *AWS Organizations* eller *Control Tower* förverkas Free Tier-krediterna direkt. För startup-spåret anger AWS officiella sida paket mellan **$1 000 och $200 000**. Egenfinansierade bolag (Pre-Series B, yngre än 10 år, med ett AWS-konto på betald plan) når **Activate Founders** på $1 000 (upp till $5 000 för utvalda deltagare, beslut inom 5–10 arbetsdagar), medan **Activate Portfolio** upp till $200 000 kräver ett *Org ID* från en ansluten VC eller accelerator. Branschsammanställningar och tredjepartsguider rapporterar även inbjudningsbaserade AI-paket över $200 000–$300 000 samt särskilda tillägg (tidigare rapporterat som $30 000) för AWS Trainium/Inferentia.
+
+Hos **Microsoft for Startups (Azure)** pensionerades varumärket *Founders Hub* i juli 2025 och ersattes av en tvåspårig struktur. På standardspåret utan investerare utvärderas kontot automatiskt mot fem milstolpar enligt genomgångar av Microsoft Learns dokumentation: $200 efter registrering och personlig LinkedIn-verifiering, $5 000 efter bolagsverifiering, $25 000 efter 60 sammanhängande dagar med minst 5 aktiva Azure-tjänster (workloads) som var och en förbrukar över $1 varje dag, $50 000 vid minst 7 tjänster, och maxnivån $150 000 först vid minst 10 tjänster och omkring $3 000/mån i ihållande Azure-förbrukning under 60 dagar. Två praktiska krav fäller många sökande: ansökan måste göras med ett **helt nytt personligt Microsoft-konto** som aldrig kopplats till Azure Free Trial, Azure for Students eller tidigare startup-erbjudanden (företags- och skoldomäner nekas), och du måste uppge ett giltigt betalkort för identitetskontroll. Enligt Microsofts egen Q&A-support gäller krediter på *Investor Offer* i två år efter aktivering (måste aktiveras inom 90 dagar) utan möjlighet till enstaka tidsförlängning och slår därefter automatiskt över till *pay-as-you-go*, medan standardspåret förlänger perioden endast genom att nå nästa milstolpsnivå (en tredjepartssammanställning noterar en tvåårig engångsförlängning vid $25 000-milstolpen). Med en 10-teckens kod från Microsofts *Investor Network* får bolag högre startkrediter ($100 000–$150 000+ enligt Microsofts sidor, och upp till $350 000 i enskilda nordiska partnerpaket som Antler Nordics enligt deras egna uppgifter), utöver 20 platser GitHub Enterprise i 12 månader och Azure Standard Support dygnet runt.
+
+Hos **Google for Startups Cloud Program** finns — utöver nykundsbonusen på $300 i 90 dagar där GPU:er är undantagna — tre tydligt avgränsade spår på Googles officiella program- och förmånssidor. *Start*-nivån ger upp till **$2 000 i 12 månader** till pre-funded teknikstartups yngre än 24 månader med en fungerande MVP, planer på att ta in riskkapital och inga tidigare GCP-krediter utöver free trial. *Scale* (upp till $200 000 över två år) och *Scale AI-first* (upp till $350 000 om Gemini utgör kärnan i produkten) kräver verifierbart institutionellt riskkapital eller SAFE-avtal (affärsänglar, statliga bidrag och crowdfunding godtas inte). Viktigast för budgeteringen är år två-strukturen: år 1 täcker 100% av förbrukningen upp till $100 000 (eller $250 000 för AI-first), men år 2 täcker endast **20% av månadskostnaden** upp till ytterligare $100 000. Därtill utesluter Googles officiella villkor alla tredjepartsprodukter och tredjepartsmodeller i Model Garden (såsom Anthropic Claude), flaggar att bolag i reglerade branscher inte är behöriga, och uppger uttryckligen att ansökandes hemsidor granskas och kan avvisas om de innehåller stora mängder AI-genererad text eller bild. Samtidigt ger programmet 12 månader gratis Google Workspace Business Plus via separat ansökan — förutsatt att bolagsdomänen inte haft betald Workspace under de senaste 90 dagarna. För tidiga modelltester erbjuder Google AI Studio fri tillgång till flera Gemini-modeller, men Googles officiella prissida anger att gratisnivån används för att förbättra Googles produkter ("Used to improve our products: Yes"), medan betald nivå inte gör det — för känslig kod eller kunddata bör därför alltid betald API-nivå väljas.
+
+### Direkt uthämtbara AI-, agent-, infrastruktur- och Sverige/EU-deals (slutet av 2026)
+
+För egenfinansierade utvecklare och tidiga svenska bolag ligger ofta den högsta omedelbara utväxlingen utanför de stora molnjättarnas VC-låsta paket — hos specialiserade AI-infrastrukturleverantörer, öppna inference-värdar och svenska eller europeiska offentliga program. Tabellen nedan samlar nyckelerbjudanden verifierade i slutet av 2026 med respektive källtyp och fallgrop.
+
+| Leverantör / Program | Kategori | Erbjudande / Krediter (sent 2026) | Behörighetsgrind & nyckelvillkor | Källnotering & fallgrop |
+| :--- | :--- | :--- | :--- | :--- |
+| **Exa AI** | AI-sök & agenter | **$10/mån gratis** (förnyas varje månad) | Inget betalkort krävs på Starter-planen. Räcker till ~2 500 Lite-sökningar ($4/1k) eller ~1 428 Auto-sökningar ($7/1k). | Officiell prislista (dec 2026). Kan driva din egen deal-bevakning via Exa Monitors ($2/1k). |
+| **E2B for Startups** | AI-agentsandlådor | **$20 000 engångskredit** + Pro-tier | Publik ansökan; <$5M rest kapital, <3 år gammalt bolag, ny E2B-användare, bygger AI-agenter. | Enligt tredjepartsregistret FinProjections — verifiera aktuella villkor direkt hos E2B före planering. |
+| **Cloudflare for Startups** | Edge, Workers, R2, D1 | **$10 000** (bootstrapped) / $100k–$350k (partner) | <$1M rest för $10k-nivån (inget partnerkrav), bolag ≤ 10 år. | Giltigt 1 år utan förlängning; enligt OpenSverige (sep 2026) är AI Gateway tillfälligt undantagen. |
+| **Modal** | Serverless GPU/Python | **$5/mån gratis** → **$30/mån** med betalkort | Öppen för alla utvecklare; separat VC-backat startup-spår ger större GPU-krediter efter granskning. | Debiteras per faktisk beräkningstid. |
+| **Oracle Cloud (OCI)** | Compute & Egress | **$300 i 30 dgr** + Always Free + $5k–$60k startup | Always Free ger 2 Arm OCPUs/12 GB RAM, 2 AMD micro-VMs, 200 GB block och **10 TB gratis egress/mån**. | Arm-kvoten halverades 15 juni 2026; inaktiva Always Free-instanser återtas efter 7 dagar. |
+| **OVHcloud Startup** | Europeiskt moln | **€10 000** (Start) / upp till €100 000 (Scale) | Inget investerarkrav för Start-nivån; giltigt 12 månader. | Europeiskt alternativ för GDPR-känsliga DevOps-miljöer. |
+| **Gratis LLM API:er** | Modell-inference | **Groq** (14 400 req/dag på Llama 3.1 8B; 1 000/dag på 3.3 70B), **Mistral** (1 req/s, 500k tok/min), **Scaleway** (1M tok), **Alibaba Model Studio** (1M tok/modell), **SambaNova** ($5/3 mån), **Inference.net** ($1, eller $25 vid enkät) | Varierar: Mistral kräver telefonverifiering och opt-in för dataträning; fria API:er har strama tak per minut. | Spåras löpande i community-listan `cheahjs/free-llm-api-resources` (index jul 2026). Skicka aldrig känslig data till opt-in-tjänster. |
+| **Claude Max / Ultra** | Kodning & API | **$100/mån** (Max) resp. **$200/mån** (Ultra) i inkluderade API-krediter | Ingår i Anthropics prenumerationsplaner ($100 resp. $200/mån) ovanpå chatt- och Claude Code-användning. | Officiell prislista. Hög utväxling om du ändå betalar separat för både prenumeration och API-anrop. |
+| **Sweden AI Factory (Mimer) / EuroHPC** | Svensk/EU GPU-beräkning | **5 000 GPU-timmar** (Playground, 2 arbetsdgr) / **50 000 GPU-timmar** (Fast Lane, 4 arbetsdgr) / >50k (Large Scale) | Öppet för svenska startups och SMF via NAISS & RISE; **100% bibehållen IPR** (undantag från open science). | Enligt OpenSverige (sep 2026). Endast för R&D och modellträning — ej produktionsdrift. Svensk AI-superdator planerad tidigt 2027. |
+| **Vinnova – Innovativa Startups 2026** | Svenskt kontantbidrag | Upp till **500 000 SEK** | Svenska innovativa startups; kan enligt OpenSverige potentiellt täcka moln-/GPU-poster i projektbudget (verifiera full utlysningstext). | **Brådskande deadline: 12 januari 2027 kl. 14:00** (öppnade 12 okt 2026). |
+| **NCSC / NCC-SE Cybersäkerhet** | Svenskt/EU utvecklingsstöd | Upp till **1 000 000 SEK** (max 50% stödgrad) | Svenska SMF registrerade hos Bolagsverket som utvecklar/testar säkrare digitala produkter och OT (max 6 mån projekt). | Officiell myndighetsutlysning (publicerad 14 dec 2026), medfinansierad via EU:s program för ett digitalt Europa. |
+| **Nordiska VC-hubbar (Antler, Sting, Norrsken)** | Partner-upplåsning | **Antler Nordics** uppger upp till $350k GCP, $350k Azure och $100k AWS ($4M+ perks); **Sting/AI Sweden GSAI** har koppling till 600k SEK via Propel Capital | Kräver antagning/investering i accelerator eller inception-VC. | Kostar eget kapital (equity) till skillnad från direktansökta molnprogram. |
+
+För att klara granskningen i både amerikanska molnprogram och europeiska GPU-utlysningar utan onödiga kompletteringar bör du på förhand ställa samman ett **standardiserat ansökningspaket**: organisationsnummer och momsregistreringsnummer (Bolagsverket/Skatteverket), en aktiv och mänskligt skriven bolagswebbplats, företagsmejl på bolagsdomänen, aktiva och verifierbara GitHub- och LinkedIn-profiler samt förskapade Billing IDs hos AWS, GCP och Azure.
+
+### Källkarta: Var löpande deals, sponsorkoder och nya agenter dyker upp först
+
+Utöver fasta startup-program släpps de mest nischade erbjudandena — gratis krediter till nya AI-kodgranskare, agent-orkestrering, moln-CI och databaser — genom sex huvudsakliga flöden som vår automatisering ska bevaka kontinuerligt.
+
+| Källtyp | Högvärdiga exempel (sent 2026) | Typ av deals som fångas | Strategisk notering & källkritik |
+| :--- | :--- | :--- | :--- |
+| **YouTube Tech & DevOps** | **Fireship** (enligt SponsorRadars automatiserade videoanalys dec 2026: 4,4M prenumeranter, 87 detekterade sponsrade uppladdningar senaste 12 mån, 51 varumärken inkl. Exa, CodeRabbit, Greptile, Apify, OpenRouter, Railway, JetBrains, Blacksmith, Mux, Hostinger, Freebuff, Macroscope), **DevOps & AI Toolkit** (32 varumärken detekterade av SponsorRadar, bl.a. PostHog, Dash0, Nebius, Codefresh, UpCloud), **NetworkChuck** (t.ex. Hostinger VPS 67% + kod `NETWORKCHUCK` 10% extra), **Theo (t3.gg)**, **DevOps Toolbox**. | Gratis månad/krediter, förlängda trials, 10–67% rabattkoder och tidig åtkomst till nya AI-dev-verktyg. | SponsorRadars siffror bygger på automatisk videodetektion, ej bekräftade av kreatörerna. Koder ligger oftast i beskrivningen men uttalas ibland endast i ett 30–90 sekunders mid-roll-segment. |
+| **Utvecklarnyhetsbrev & Podcasts** | **TLDR** (enligt katalogen `developer-newsletters`: Tech 1,6M, AI 1,1M, Dev 470k, DevOps 340k, Data 570k, InfoSec 400k), **Bytes.dev**, **Console.dev** (22k+), **Changelog Weekly & Podcast**, **Syntax.fm**, **Latent Space**. | Sponsrade B2B-verktyg med dedikerade kampanjlänkar (vanity URLs) för krediter och piloter. | Hög täthet av observerbarhets-, databas-, DevOps- och AI-infrastruktursponsorer. |
+| **GitHub Community-listor** | `ripienaar/free-for-dev` (IaaS/PaaS/SaaS för DevOps/infradev) och `cheahjs/free-llm-api-resources` (gratis LLM-API:er & trial-krediter). | Nya permanenta gratistiers samt omedelbar varning när en tjänst drar in sin gratisnivå. | Pull requests och commits avslöjar förändringar timmar efter att en leverantör ändrat sin prissida. |
+| **Hackathons & Lanseringar** | **Devpost** (t.ex. Xano 1 mån gratis Essential med kupong direkt på eventsidan; Nebius, Twilio, Cloud9 x JetBrains), **Lablab.ai / Starfield Labs** (3–5 AI-hackathons/mån), **MLH**, **Show HN**, **Product Hunt**. | Helgkrediter till nya modell- och agent-API:er samt direktkontakt med sponsorer. | Hackathon-krediter har ofta lägre rate limits och kort giltighetstid; den största hävstången är att projektet kvalificerar teamet till sponsorns större startup-program. |
+| **Studentprogram (om behörig)** | **GitHub Student Developer Pack** (~80 partnererbjudanden inkl. $200 DigitalOcean, JetBrains, $100 Azure for Students utan kort), **TinyFish** ($35 globalt), **Anthropic Student Builders** (~$50). | Kostnadsfria IDE:er, molnkrediter och agent-API-saldon. | Stora nedskärningar 2026: GitHub pausade nyteckning av gratis Copilot Pro i april 2026, Cursor stängde student-Pro 25 juni 2026 och Google AI Pro stängde utanför USA i mars 2026. |
+| **Perks-aggregatorer** | **Fin Startup Pack** (gratis, <50 anställda, 55+ deals inkl. $10k Cloudflare), **JoinSecret / Secret** (gratisnivå med ~340 deals; Premium $149/år eller $399 livstid enligt priskoll nov 2026), **FounderPass** (listat till $99/år resp. $499 livstid hos NachoNacho dec 2026, men konkurrerande jämförelser har angett $299/år), **NachoNacho** (Free / $199/år Basic+ med 7% AWS-cashback & $5k AWS-kredit enligt egen prislista), **SaaSOffers** ($79/år). | Samlade rabatter på CRM, analys, automatisering (t.ex. Make, Notion, Intercom) och utvalda molnkrediter. | Många listade "exklusiva" deals länkar vidare till leverantörens publika ansökan. Använd gratisnivåerna först och betala medlemskap bara när en specifik, behörighetskontrollerad deal direkt räknar hem avgiften. |
+
+### Sekvensering, molnfällor samt svensk betalnings- och momspraktik
+
+Att hämta hem krediter utan kostnadsdisciplin leder ofta till att oförutsedda nätverksavgifter eller automatiska övergångar till listpris raderar besparingen. Fyra operativa principer säkrar nettoutfallet.
+
+**Sekvensera uttaget efter faktisk förbrukning.** Eftersom de flesta startup-krediter löper ut efter ett till två år (Cloudflare 1 år, AWS vanligen 1–2 år, Google och Microsoft upp till 2 år) bör du inte aktivera ett stort kreditpaket förrän du faktiskt är redo att bränna beräkningskraft. Börja med self-serve-nivåerna (*AWS Activate Founders*, *Google Start*), då båda tillåter uppgradering till *Portfolio* respektive *Scale* senare — Google Scale accepterar bolag som tidigare tagit emot högst $5 000 i GCP-krediter. De tre molnprogrammen utesluter inte varandra, men för produktionsdrift lönar det sig att koncentrera arbetslasterna till ett huvudmoln så att du slipper tre parallella fakturor när kreditfönstren stängs.
+
+**Neutralisera data-gravitation, egress och dolda nätverksavgifter.** Hyperscalers erbjuder gratis inkommande trafik (ingress) men tar $0,04–$0,09 per GB för utgående trafik (egress). En ingenjörsgenomgång räknar ut att en engångsflytt av 32 TB data ut ur AWS kostar omkring $2 240 — mer än tre gånger priset för en fysisk hårddisk. Placera därför beständiga dataset, säkerhetskopior och modellartefakter i S3-kompatibel noll-egress-lagring som **Cloudflare R2** (10 GB gratis, $0 egress) redan från dag ett. Se även upp för AWS NAT Gateway ($32,40/mån i timavgift per tillgänglighetszon plus $0,045/GB — utnyttja AWS nya *Regional NAT Gateway* från sent 2025 som sänker timavgiften i en 3-AZ-setup med 66%, samt VPC Endpoints), publika IPv4-adresser ($3,65/mån styck) och vilolägen på gratiskonton där Supabase pausar gratisprojekt efter 7 dagars inaktivitet. Schemalagd avstängning av utvecklings- och staging-instanser nattetid kan enligt molnoptimeringsguider sänka kostnaderna för icke-produktionsmiljöer med 60–70%, och budgetlarm bör läggas in vid 25%, 50%, 75% och 90% av kreditsaldot.
+
+**Hantera betalkortsverifiering från Sverige.** AWS, Google Cloud, Azure och Stripe-baserade AI-leverantörer (som OpenAI och Anthropic) nekar ofta förbetalda virtuella kort (*prepaid BINs*) på grund av saknad AVS-adressverifiering, bankspärrar för små internationella förhandsauktoriseringar eller spärr mot återkommande debiteringar. Använd ett bankutfärdat Visa/Mastercard eller bankuppbackade företagskort med full KYC — exempelvis Revolut Business eller Wise — aktivera internationella nätköp i bankappen och stäng av eventuell VPN under registreringen.
+
+**Hantera svensk moms vid inköp av utländska moln- och AI-tjänster.** När ett svenskt momsregistrerat företag köper moln-, API- eller SaaS-tjänster (huvudregeltjänster) från leverantörer utanför Sverige och EU gäller enligt Skatteverkets regler normalt **omvänd skattskyldighet** (reverse charge). Det innebär att bolaget självt beräknar och deklarerar utgående svensk moms samt (vid full avdragsrätt) motsvarande ingående moms i momsdeklarationen. Lägg in denna hantering i bokföringsrutinen redan vid första betalda kreditpåfyllningen eller verktygsprenumerationen (stäm vid tveksamhet alltid av bolagets specifika situation med redovisningskonsult).
+
+---
+
+## Del 2: GitHub Spec Kit — Arbetsflöde och uppstart för DevDeal Radar
+
+**GitHub Spec Kit** är GitHubs öppna verktygslåda (MIT-licens) för *Spec-Driven Development* (SDD), där versionshanterade Markdown-specifikationer fungerar som ett exekverbart kontrakt för kodningsagenter som Claude Code, GitHub Copilot, Cursor, Gemini CLI och Windsurf (notera att Codex CLI har begränsat stöd utan anpassade kommandoargument). Metoden förhindrar att AI-genererad kod driver iväg från kraven genom att dela upp arbetet i skarpa, granskade faser: en **konstitution** för oförhandlingsbara regler, en teknikoberoende **specifikation** (*vad* och *varför*), en teknisk **plan** (*hur*) och en beroendeordnad **uppgiftslista**.
+
+### Initiering av projektet
+
+Installera Specify CLI (kräver Python 3.11+ och rekommenderat `uv`) och initiera ditt repo med det medföljande Git-tillägget:
+
+```bash
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
+specify --version
+specify init devdeal-radar --ai claude --extension git
+cd devdeal-radar
+```
+
+### Exekveringskedja och katalogstruktur i Spec Kit
+
+Samtliga `/speckit-*`-kommandon körs inne i din kodningsagents chatt (i dokumentationen skrivs de ofta med punkt `/speckit.specify`, medan färdighetslägen i Claude Code och GitHub Copilot använder bindestreck `/speckit-specify`). Tabellen nedan visar hela produktionskedjan och vilka artefakter som styr bygget av `devdeal-radar`.
+
+| Steg | Kommando i agentchatt | Skapad / uppdaterad artefakt | Roll och kvalitetsgrind |
+| :--- | :--- | :--- | :--- |
+| 1 | `/speckit-constitution` | `.specify/memory/constitution.md` | Fastställer projektets grundlag (juridik, kostnadstak, säkerhet, arkitekturprinciper). Körs en gång per projekt. |
+| 2 | `/speckit-specify` | `specs/001-deal-radar/spec.md`, `checklists/requirements.md`, `.specify/feature.json` | Beskriver användarberättelser (Given/When/Then) och funktionella krav helt fritt från teknikval. |
+| 3 | `/speckit-clarify` | Uppdaterar `specs/001-deal-radar/spec.md` | Ställer riktade frågor om otydligheter och bäddar in svaren före planering. |
+| 4 | `/speckit-plan` | `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md` | Översätter krav till konkret 2026-arkitektur, SQL-schema, API/MCP-kontrakt och kontrollerar konstitutionen. |
+| 5 | `/speckit-checklist` | `specs/001-deal-radar/checklists/custom-review.md` | Skapar granskarägda "enhetstester för kraven" som bockas av manuellt före nedbrytning. |
+| 6 | `/speckit-tasks` | `specs/001-deal-radar/tasks.md` | Bryter ned planen i atomära, beroendeordnade uppgifter (`T001`, `[P]`, `[US1]`). |
+| 7 | `/speckit-analyze` | Read-only analysrapport i chatten | Korsvaliderar konflikter, glapp och spårbarhet mellan `spec`, `plan` och `tasks`. |
+| 8 | `/speckit-implement` | Källkod + `[x]`-markeringar i `tasks.md` | Exekverar uppgifterna fas för fas i beroendeordning efter kontroll av checklisten. |
+| 9 | `/speckit-converge` | Nya konvergensuppgifter i `tasks.md` | Jämför färdig kodbas mot `spec`, `plan` och `tasks` och lägger till saknat arbete tills status blir `Converged`. |
+
+---
+
+## Del 3: Kompletta Spec Kit-artefakter för DevDeal Radar
+
+Följande filer är skrivna direkt i GitHub Spec Kits format och kalibrerade mot 2026 års API-begränsningar, juridik och prissättning. Spara dem på angivna sökvägar i ditt initierade repo (eller använd innehållet som underlag när du kör respektive `/speckit-*`-kommando).
+
+### 1. Projektets konstitution: `.specify/memory/constitution.md`
+
+Konstitutionen kodifierar projektets icke-förhandlingsbara gränser — inklusive YouTubes 30-dagars lagringstak och skrapningsförbud (sektion III.E.4 och III.E.6), SponsorBlocks icke-kommersiella CC BY-NC-SA 4.0-licens, EU:s TDM-undantag med `robots.txt`-respekt och svensk avtalsrätt kring webbvillkor, samt skydd mot prompt-injektion och skenande D1/LLM-kostnader.
+
+# Project Constitution: DevDeal Radar
+
+## Core Mission
+DevDeal Radar är en automatiserad, leverantörsoberoende bevaknings- och katalogtjänst som upptäcker, strukturerar, verifierar och bevakar erbjudanden, välkomstkrediter, sponsorkoder, hackathons och offentliga utvecklingsstöd inom DevOps, AI och mjukvaruutveckling — med särskilt fokus på användbarhet för soloutvecklare och svenska/europeiska teknikbolag.
+
+## Non-Negotiable Principles (Compliance Gates)
+
+### Article I — Legality, Platform Terms & License Hygiene
+1. **API & Feed First:** Inhämtning MUST prioritera officiella API:er, publika RSS/Atom-flöden och prenumererad e-post framför webbskrapning.
+2. **EU DSM Art. 4, Robots & Contract Compliance:** Alla HTTP-hämtare och crawlers MUST skicka en identifierbar User-Agent, tillämpa artig rate-limiting och respektera `robots.txt`, `ai.txt`, maskinläsbara TDM-opt-out-signaler samt webbplatsers användarvillkor (ToS). Sidor bakom betalvägg, inloggning eller uttryckliga skrapningsförbud får aldrig skrapas, och tillfälliga textkopior får inte hamstras bortom extraktionssyftet.
+3. **YouTube API Developer Policies (III.E.4 & III.E.6):**
+   - Rå metadata hämtad via YouTube Data API v3 MUST raderas eller uppdateras inom högst 30 kalenderdagar (`expires_at <= ingested_at + 30 days`).
+   - En API-klient som använder YouTube Data API får aldrig direkt eller indirekt skrapa YouTube-sidor, hämta skrapade YouTube-transkript eller använda inloggade Google-cookies mot YouTube. Videor utan skriftliga deal-detaljer flaggas i stället för manuell granskning i webbläsaren.
+4. **SponsorBlock License Boundary (CC BY-NC-SA 4.0):** Data från SponsorBlock API får endast aktiveras i läget `DEPLOYMENT_MODE=personal_non_commercial` och med korrekt källhänvisning. Vid publik eller kommersiell drift MUST SponsorBlock-adaptern vara avstängd om inte skriftlig kommersiell licens inhämtats.
+5. **No Deprecated/Locked APIs:** Ingen direkt integration mot Reddit Data API får byggas med hänsyn till nedstängningen av publik API-åtkomst (okt 2026 – mars 2027).
+
+### Article II — Zero-Cost-First & Deterministic Pre-Filtering
+1. **Filter Before LLM:** Ingen rå feed-post, webbsida, mejl eller videobeskrivning får skickas till en språkmodell utan att först passera en deterministisk förfiltrering (innehållshash/ETag-diff, nyckelords- och regex-heuristik eller officiell metadataflagga).
+2. **Hard Cost & Quota Ceiling:** Systemet MUST fungera inom gratisnivåer för infrastruktur och ha konfigurerbara hårda spärrar för månatlig LLM-förbrukning (standardtak: $2,00/mån) samt indexerade SQL-frågor för att förhindra full-table scans i Cloudflare D1.
+
+### Article III — Security Against Prompt Injection & Human-in-the-Loop
+1. **Untrusted Input Isolation:** All text från YouTube-beskrivningar, nyhetsbrev, podcasts, GitHub-PR:er och målsidor MUST behandlas som obetrodd data, saneras från skript/HTML-brus och kapslas in i strikta XML-avgränsare innan den når LLM-extraktorn. Externt innehåll får informera modellen, aldrig styra verktygsanrop.
+2. **No Autonomous Sign-Up or Billing:** Verktyget MUST NEVER automatiskt registrera konton, acceptera användarvillkor eller skicka betalningsuppgifter. Alla aktiveringar av deals kräver explicit mänsklig åtgärd.
+3. **Secrets Hygiene:** Inga API-nycklar, webhook-URL:er eller autentiseringstoken får committas i källkod eller `.specify/`-filer.
+
+### Article IV — Data Minimization, Attribution & Transparency
+1. **Zero Personal Data Harvesting:** Verktyget lagrar enbart produkt-, företags- och kampanjmetadata — aldrig persondata om kommentatorer, forumanvändare eller privatpersoner utöver publika kanaler/publikationer.
+2. **URL Canonicalization & Affiliate Disclosure:** Spårningsparametrar (`utm_*`, `fbclid`, `gclid`) ska strippas för deduplicering. Om en kampanjkod eller creator-länk krävs för att få rabatten MUST källan (t.ex. Fireship) och eventuell reklam-/affiliate-karaktär märkas öppet, särskilt vid delning i enlighet med svensk Marknadsföringslag.
+
+### Article V — Verifiable Claims & Honest Eligibility Gating
+1. **No Headline Inflation:** Varje deal MUST lagra separata fält för minsta direkt tillgängliga belopp (`value_usd_min`) och maximalt villkorat belopp (`value_usd_max`) samt explicita behörighetsflaggor (`bootstrapped_ok`, `requires_vc`, `requires_registered_company`, `requires_credit_card`, `eu_sweden_eligible`).
+2. **Evidence & Freshness:** Varje extraherad deal MUST innehålla direkt käll-URL, kort citatbevis (`evidence_quote`), `last_verified_at` och HTTP-status. Overifierade länkar äldre än 14 dagar nedgraderas automatiskt i synlighet.
+
+### Article VI — Contract-First & Observable Acceptance
+1. **Schema Authority:** JSON Schema för LLM-extraktion, REST-kontrakt och MCP-verktygsdefinitioner i `contracts/` utgör sanningen; all kod valideras mot dessa via automatiserade kontraktstester.
+2. **Observable Tests:** Varje User Story MUST ha minst ett automatiserat test med mockade fixtures som verifierar Given/When/Then-utfallet helt utan externa nätverksanrop i CI.
+
+### Article VII — Model-Agnostic Routing & Resilience
+1. **Provider Abstraction:** Alla LLM-anrop kapslas bakom ett gemensamt gränssnitt konfigurerat via miljövariabler så att avvecklade eller prishöjda modeller kan bytas utan kodändringar.
+
+## Governance
+Ändringar i denna konstitution kräver uttrycklig motivering i en pull request och omkörning av `/speckit-analyze` innan beroende kod implementeras.
+
+---
+
+### 2. Funktionsspecifikation: `specs/001-deal-radar/spec.md`
+
+Specifikationen definierar *vad* systemet ska leverera och *varför*, med verifierbara Given/When/Then-scenarier samt de avklarade gränsfall som motsvarar en `/speckit-clarify`-runda.
+
+# Feature Specification: DevDeal Radar (001-deal-radar)
+
+## Context & Problem Statement
+Utvecklare, DevOps-ingenjörer och tidiga teknikbolag lägger mycket tid på att manuellt jaga molnkrediter, sponsorkoder i YouTube-videor (exempelvis Fireship), nya AI-agentplattformars välkomstbonusar (exempelvis Exa-krediter eller agentsandlådor) samt tidsbegränsade bidrag och hackathons. Erbjudanden är utspridda över dussintals kanaler, löper snabbt ut, döljer hårda behörighetskrav (som krav på riskkapital eller registrerat aktiebolag) och leder ofta till oväntade fakturor när provperioden tar slut.
+
+DevDeal Radar löser detta genom att kontinuerligt samla in signaler från prioriterade utvecklarkanaler, omvandla ostrukturerad text till verifierade, dubblettfria deal-poster med tydliga behörighetsgrindar, spåra aktiverade krediter med utgångslarm och exponera katalogen både till människan och direkt till utvecklarens AI-kodningsagenter.
+
+## Clarifications (Resolved via /speckit-clarify)
+1. **Driftläge & licenser:** Primär målinstallation är privat/internt bruk för en enskild utvecklare eller ett mindre DevOps-team (`personal_non_commercial`). Systemet ska ha en konfigurationsflagga som vid behov stänger av icke-kommersiella datakällor (som SponsorBlock) inför eventuell publik lansering.
+2. **Användarprofil för filtrering:** Användaren ska kunna definiera sin profil (t.ex. `entity_type: swedish_ab | solo_dev | student`, `funding_stage: bootstrapped | pre_seed | seed`, `region: SE/EU`, `has_corporate_card: true/false`) så att irrelevanta USA-exklusiva eller VC-låsta deals filtreras ned automatiskt.
+3. **Muntliga vs. skriftliga YouTube-deals:** Primär signal ska alltid vara videobeskrivning, officiell sponsringsflagga och länkar (plus frivillig SponsorBlock-tidsstämpel i icke-kommersiellt läge). För videor som flaggas som sponsrade men saknar deal-detaljer i beskrivningen markeras posten som `needs_manual_review` med tidsstämpel-länk så att användaren själv kan kika på det korta segmentet i webbläsaren utan att bryta mot YouTubes skrapningsförbud.
+4. **Deduplicering vid flera kanaler:** När samma leverantör dyker upp både i en publik katalog (t.ex. permanent gratislager) och med en unik kreatörskod (t.ex. Fireship-rabatt) kopplas de till samma `Vendor`, men behålls som separata `Deals` om villkoren skiljer sig åt; identiska erbjudanden från flera källor slås ihop till en `Deal` med flera `DealSightings`.
+5. **Datalivslängd:** Rådata från YouTube Data API gallras automatiskt efter högst 30 dagar, medan verifierade fakta om själva leverantörens erbjudande (bekräftade mot leverantörens egen landningssida) sparas så länge erbjudandet är aktivt eller arkiverat som referens.
+
+## User Scenarios & Testing
+
+### User Story 1 (Priority: P1) — Upptäcka sponsrade deals från YouTube-kanaler
+Som DevOps- och AI-utvecklare vill jag att verktyget automatiskt bevakar mina valda YouTube-kanaler (t.ex. Fireship, NetworkChuck, DevOps & AI Toolkit, Theo) så att jag aldrig missar en ny sponsorkod, gratis månad eller kreditlänk.
+* **Independent Test:** Mata in ett mockat kanalflöde med tre videor (en osponsrad, en sponsrad med Fireship-länk till Exa i beskrivningen, en sponsrad utan kod i texten) och verifiera att endast relevanta poster går vidare till extraktion.
+* **Acceptance Scenarios:**
+  1. **Given** att en bevakad kanal publicerar en ny video med en sponsorlänk och kampanjkod i beskrivningen, **When** bevakningsjobbet körs, **Then** skapas en strukturerad deal-post med leverantörsnamn, kampanjkod, direkt länk till erbjudandet, källvideo och beräknat värde, och posten visas i deal-listan inom en körningscykel.
+  2. **Given** att en ny video saknar sponsringsindikatorer i beskrivning, officiell sponsringsflagga och segmentdata, **When** förfiltreringen körs, **Then** hoppas AI-extraktionen över helt och inga LLM-tokens förbrukas för videon.
+  3. **Given** att en video har sponsringsflagga men saknar tydlig rabattinformation i beskrivningen, **When** extraktionen körs, **Then** markeras posten som `needs_manual_review` (med eventuell direkt tidsstämpel-länk) i stället för att gissa eller hallucinera en rabattkod.
+
+### User Story 2 (Priority: P1) — Bevaka nyhetsbrev, podcasts, GitHub-listor, launches och webbupptäckt
+Som utvecklare vill jag automatiskt fånga nya gratiskrediter och lanseringserbjudanden från utvecklarnyhetsbrev (t.ex. TLDR DevOps/AI, Bytes.dev, Console.dev), podcasts (Syntax.fm, Changelog, Latent Space), öppna GitHub-kataloger (`free-for-dev`, `free-llm-api-resources`), Hacker News, Product Hunt och semantisk webbsökning.
+* **Independent Test:** Skicka in en mockad e-post från ett nyhetsbrev, en simulerad diff i en GitHub-README (där en tjänst lagts till och en tagits bort) och en Show HN-post, och verifiera att alla tre normaliseras till enhetliga deal-kandidater.
+* **Acceptance Scenarios:**
+  1. **Given** att ett prenumererat nyhetsbrev inkommer till verktygets dedikerade inkorg, **When** e-postmottagaren tolkar meddelandet, **Then** identifieras sponsrade block separat från redaktionella nyheter och omvandlas till deal-kandidater med källhänvisning.
+  2. **Given** att en bevakad GitHub-lista uppdateras utan förändringar sedan föregående kontroll, **When** källan pollas, **Then** avbryts körningen utan datanedladdning eller extraktionskostnad; om en tjänst tagits bort från listan flaggas motsvarande befintliga deal i katalogen för omverifiering.
+  3. **Given** att en semantisk bevakningsfråga hittar en ny publik sida för AI-agentkrediter eller ett nytt hackathon med sponsorkrediter, **When** upptäcktsjobbet körs, **Then** sparas sidan som en ny deal-kandidat med klassificerad kategori och behörighetskrav.
+
+### User Story 3 (Priority: P1) — Strukturerad extraktion, behörighetsklassificering och deduplicering
+Som användare i Sverige vill jag kunna filtrera deals utifrån vad jag faktiskt kvalificerar mig för (t.ex. "bootstrapped utan VC", "svenskt AB", "inget kreditkort krävs", "inga dataträningskrav") och slippa dubbletter när samma deal nämns i fem kanaler.
+* **Independent Test:** Kör extraktorn och dedupliceraren på två olika källor som pekar till samma molnerbjudande via olika UTM-länkar och en tredje källa med ett VC-låst $350 000-erbjudande, och verifiera korrekt sammanslagning och filtrering.
+* **Acceptance Scenarios:**
+  1. **Given** att två olika källor (ett nyhetsbrev och en YouTube-video) länkar till samma erbjudande med olika UTM-parametrar, **When** kanonisering och deduplicering körs, **Then** skapas endast en `Deal`-post som länkar till båda `DealSightings`, och fältet `sighting_count` ökar till 2.
+  2. **Given** att en deal har ett spann från $2 000 utan investerare upp till $350 000 med riskkapital och villkorad år 2-rabatt, **When** användaren filtrerar med profilen `bootstrapped_no_vc`, **Then** visas det direkt nåbara beloppet ($2 000) tydligt som primärsiffra medan $350 000-nivån märks som `requires_vc: true`.
+  3. **Given** att en gratistjänst kräver att användarens data får användas för AI-träning (t.ex. opt-in i villkoren), **When** dealen extraheras, **Then** sätts varningsflaggan `data_training_opt_in_required: true` tydligt i gränssnittet.
+
+### User Story 4 (Priority: P2) — Automatisk länk- och giltighetsverifiering
+Som användare vill jag inte slösa tid på utgångna rabattkoder eller nedlagda gratislager, så verktyget ska periodiskt kontrollera aktiva deals mot deras målsidor.
+* **Independent Test:** Kontrollera tre aktiva deals mot mockade HTTP-svar (200 OK med aktivt erbjudande, 404 Not Found, samt 200 OK med texten "This offer has ended") och verifiera statusövergångarna.
+* **Acceptance Scenarios:**
+  1. **Given** att en aktiv deal-URL returnerar HTTP 404/410 vid två på varandra följande kontroller eller innehåller tydliga slutsignaler på målsidan, **When** verifieringsjobbet körs, **Then** ändras dealens status automatiskt till `EXPIRED` eller `BROKEN_LINK` och den döljs från standardvyn för aktiva deals.
+  2. **Given** att en bevakad prissida ändrar sitt gratislager väsentligt (innehållshash ändras), **When** veckokontrollen körs, **Then** körs en riktad omextraktion och en ändringsnotis skapas om krediter minskats eller utökats.
+
+### User Story 5 (Priority: P2) — Portföljspårning, utgångslarm och smarta aviseringar
+Som användare vill jag kunna markera vilka krediter jag har aktiverat (med startdatum, kreditbelopp och förfallodatum) och få aviseringar både om högprioriterade nya deals och i god tid innan aktiverade krediter löper ut och slår över till kortdebitering.
+* **Independent Test:** Registrera en aktiverad deal som löper ut om 14 dagar och kör notifieringsjobbet; verifiera att exakt en utgångsvarning skickas och inte dupliceras vid nästa körning.
+* **Acceptance Scenarios:**
+  1. **Given** att en ny verifierad deal matchar användarens bevakningsprofil och överstiger konfigurerat värdetröskelvärde (eller kommer från en prioriterad kanal som Fireship), **When** dags- eller direktutskicket körs, **Then** skickas en strukturerad sammanfattning via e-post eller webhook med leverantör, värde, behörighetsflaggor och direktlänk.
+  2. **Given** att användaren markerat en aktiverad molnkredit med utgångsdatum, **When** 30, 14 respektive 3 dagar återstår, **Then** skickas en påminnelse med varning om automatisk övergång till betald debitering (pay-as-you-go) eller kontostängning.
+
+### User Story 6 (Priority: P3) — Frågegränssnitt för AI-kodningsagenter
+Som utvecklare som arbetar i en agentdriven IDE eller terminal (Claude Code, Cursor, Copilot, Gemini CLI) vill jag att min kodningsagent direkt ska kunna söka i min deal-katalog innan jag väljer eller betalar för ett nytt verktyg eller API.
+* **Independent Test:** Anropa agentverktyget `check_vendor_perks` med leverantörsnamnet `"Exa"` och `search_dev_deals` med kategori `"ai_agent_platform"` och profil `"bootstrapped"` och verifiera strukturerat svar inom 1 sekund.
+* **Acceptance Scenarios:**
+  1. **Given** att jag frågar min kodningsagent vilken leverantör av agentsandlådor eller sök-API som har bäst aktuella gratiskrediter för mitt svenska bolag, **When** agenten anropar deal-verktyget, **Then** returneras rankade, verifierade poster med exakta belopp, behörighetskrav, eventuella kod/länkar och datum för senaste verifiering.
+
+## Functional Requirements
+* **FR-001:** Systemet ska stödja pluggbara inhämtningsadaptrar för YouTube, e-postnyhetsbrev, podcast-RSS, GitHub-repositories, Hacker News, Product Hunt, semantisk webbsökning samt manuell URL-inmatning.
+* **FR-002:** Systemet ska tillämpa regelbaserad förfiltrering och innehållshashning innan någon AI-modell anropas.
+* **FR-003:** Systemet ska extrahera deals till ett strikt validerat JSON-schema med obligatorisk uppdelning av `category`, `deal_type`, `eligibility_gates`, `value_usd_min`/`max`, `promo_code` och `evidence_quote`.
+* **FR-004:** Systemet ska normalisera och av-förkorta länkar, rensa spårningsparametrar för kanonisk deduplicering, men bevara eventuella nödvändiga rabattparametrar i separat fält.
+* **FR-005:** Systemet ska stödja filtrering på användarens behörighetsprofil (bolagsform, finansieringsfas, region Sverige/EU, studentstatus, acceptans för dataträning).
+* **FR-006:** Systemet ska spåra aktiverade krediter (`user_claims`) med förfallodatum och automatiskt schemalägga utgångspåminnelser (30/14/3 dagar).
+* **FR-007:** Systemet ska automatiskt radera rådata från YouTube Data API som är äldre än 30 kalenderdagar.
+* **FR-008:** Systemet ska exponera ett autentiserat REST-API samt ett standardiserat MCP-gränssnitt för kodningsagenter.
+* **FR-009:** Systemet ska tillåta en konfigurationsflagga (`DEPLOYMENT_MODE`) som ovillkorligen inaktiverar CC BY-NC-SA-bundna datakällor vid kommersiell drift.
+
+## Out of Scope (Version 1)
+* Automatiserad kontoregistrering, CAPTCHA-lösning eller automatisk inmatning av betalkort/företagsuppgifter.
+* Direkt integration mot Reddit Data API eller skrapning av inloggningsskyddade betalaggregatorer (t.ex. JoinSecret Premium).
+* Offentlig fleranvändar-SaaS med fakturering (V1 är en enkel-tenant-installation för privatperson eller litet team).
+
+---
+
+### 3. Teknisk förundersökning: `specs/001-deal-radar/research.md`
+
+Förundersökningen dokumenterar de tekniska avvägningarna mot 2026 års kvoter, blockeringar och avvecklingsscheman.
+
+# Technical Research & Trade-Offs: DevDeal Radar (December 2026)
+
+## 1. YouTube Discovery, Sponsorship Signals & Transcript Policy
+* **Decision:** Tre-stegs hybrid helt utan YouTube-skrapning: (1) Upptäckt via YouTubes nyckelfria Atom/RSS-flöde (`https://www.youtube.com/feeds/videos.xml?channel_id={ID}`), (2) Berikning i batchar om upp till 50 video-ID:n via officiella YouTube Data API v3 `videos.list` (`part=snippet,paidProductPlacementDetails`), (3) I personligt/icke-kommersiellt läge, K-anonymitetsuppslag mot SponsorBlock API (`GET /api/skipSegments/{sha256_prefix_4}`). Om en video saknar kod i beskrivningen men flaggas som sponsrad markeras den som `needs_manual_review` (med eventuell tidsstämpel-URL `?t=...`) i stället för att skrapa transkript.
+* **Rationale:** YouTubes RSS-flöde returnerar de 15 senaste uppladdningarna inom minuter till 0 kvotenheter. Sedan 1 juni 2026 ligger `search.list` i en egen hård kvotpott på 100 anrop/dag, medan `videos.list` kostar 1 enhet av 10 000/dag för 50 videor i batch (0,01% kvotutnyttjande vid 25 kanaler). Sedan 16 nov 2026 defaultsätter `paidProductPlacementDetails.hasPaidProductPlacement` inte längre till `false`, så fältet måste tolkas treställigt (`true` / `false` / `omitted`). Molnleverantörers IP-adresser blockeras kraftigt för `youtube-transcript-api` och `yt-dlp` (tredjepartstester i dec 2026 rapporterade endast 3 av 24 lyckade hämtningar från molnservrar), cookie-inloggning riskerar permanent kontospärr, och YouTube API Policy III.E.6 förbjuder API-klienter att direkt eller indirekt hämta skrapat YouTube-innehåll.
+* **Alternatives considered:**
+  - *`search.list`-polling:* Förkastat p.g.a. snäv 100-anropsgräns.
+  - *`youtube-transcript-api` eller tredjeparts transkriptskrapare i samma API-klient:* Förkastat p.g.a. moln-IP-blockering, proxykostnad och konflikt med YouTube Developer Policy III.E.6.
+  - *YouTube `captions.download`:* Förkastat då det kräver redigeringsrättighet till kanalen.
+
+## 2. Newsletter & Podcast Ingestion
+* **Decision:** Använd Cloudflare Email Routing kopplat till en Cloudflare Email Worker som tolkar inkommande MIME-meddelanden med `postal-mime` (25 MiB maxstorlek per mejl) för nyhetsbrev (TLDR DevOps/AI/Dev, Bytes.dev, Console.dev, Changelog). För podcasts (Syntax.fm, Changelog, Latent Space) läses öppna RSS-flöden inklusive show notes och Podcasting 2.0-taggen `<podcast:transcript>`.
+* **Rationale:** Cloudflare Email Routing till Workers är gratis, eliminerar Gmail OAuth-tokenunderhåll och låter oss skapa en unik underadress per nyhetsbrev (t.ex. `tldr-devops@deals.din-doman.se`) för enkel källspårning och avregistrering.
+* **Alternatives considered:**
+  - *Gmail API / IMAP-polling:* Tyngre OAuth-livscykel och sämre isolering mot privat e-post.
+  - *AgentMail:* Färdig trådning men tillför extern SaaS-kostnad som inte behövs för envägs-nyhetsbrev.
+
+## 3. Web Scraping, Pricing-Page Diffs & Discovery
+* **Decision:** Stegad inhämtning: (1) Ren HTTP/ETag för GitHub API (`ripienaar/free-for-dev`, `cheahjs/free-llm-api-resources` — `304 Not Modified` kostar 0 kvot), HN Algolia (`10 000 req/h/IP`, nyckelfritt) och Product Hunt GraphQL (`6 250 complexity/15 min`); (2) Jina Reader (`https://r.jina.ai/{url}`, 20 RPM utan nyckel / 500 RPM + 10M gratis tokens med ny nyckel) för enkel URL-till-Markdown; (3) Firecrawl Free (`1 000 krediter/mån`, inget kort) som fallback för JavaScript-tunga prissidor; (4) Exa AI Free Starter (`$10/mån` gratis utan kort) för veckovis semantisk upptäckt via Auto Search ($7/1k) och Monitors ($2/1k).
+* **Rationale:** Håller hela upptäckts- och prissidebevakningen på $0/mån med god marginal (~20% av Firecrawl Free, ~23% av Exa Free) utan drift av egna Chromium-kluster.
+* **Alternatives considered:**
+  - *Självhostad Crawl4AI (v0.9.7+):* Starkt Apache 2.0-alternativ (obs. extra attributionsklausul i licensen), men kräver mer RAM/drift, uttryckligt `check_robots_txt=True` och strikt patchhantering efter 2026 års Docker-CVE:er (`CVE-2026-53753`, `CVE-2026-57572`, `GHSA-9xxj-3r64-qw54`). Behålls som valfri framtida lokal adapter.
+
+## 4. Runtime, Scheduling & Database
+* **Decision:** Hybridarkitektur: **Cloudflare Workers + D1 + R2 + Email Sending** för alltid-på-komponenter (Email Worker, REST API, MCP-server, aviseringar) kombinerat med **GitHub Actions** (Python 3.12 på `ubuntu-latest`) för periodiska batch-inhämtningar och länkverifiering.
+* **Rationale:**
+  - Cloudflare Workers Free ger 100 000 req/dag och 10 ms CPU/req, och sedan 24 nov 2026 ingår gratis Cloudflare Email Sending till verifierade mottagaradresser på Free-planen (efter domän-onboarding). Eftersom Workers Free är begränsat till **5 Cron Triggers per konto** lägger vi tunga batchjobb i GitHub Actions.
+  - Cloudflare D1 Free ger 5M row reads/dag, 100k row writes/dag och 500 MB per databas (5 GB totalt). Eftersom Cloudflare från 1 sep 2026 hårdspärrar frågor resten av dygnet vid överskriden gräns designas samtliga frågor med strikta SQL-index.
+  - GitHub Actions ger 2 000 gratis Linux-minuter/mån i privata repos (~12% utnyttjande vid 4 körningar/dag à 2 min). I publika repos inaktiveras schemalagda flöden efter 60 dagars inaktivitet; vi kör därför privat repo på udda minuter (t.ex. `17 */6 * * *`) med möjlighet till extern `workflow_dispatch`-backup från Cloudflare Cron.
+* **Alternatives considered:**
+  - *Supabase Free:* Avvisat för passiv bakgrundsdrift eftersom gratisprojekt pausas efter 7 dagars inaktivitet.
+  - *Turso Free:* Mycket starkt sekundäralternativ (500M reads/mån, 10M writes/mån, 5 GB, inget kort) om man vill drifta utanför Cloudflare.
+  - *Fly.io / Railway:* Saknar permanent gratisnivå för nya konton (Railway erbjuder $5 trial; Fly.io övergår till full fakturering när $5/mån passeras).
+
+## 5. LLM Extraction Model Selection
+* **Decision:** Primär extraktionsmodell: **Claude Haiku 5.5** (`$0,10/$0,50` per MTok upp till 100k tokens; Batch API 50% rabatt = `$0,05/$0,25`; cache-läsning `$0,01/MTok`) eller **Gemini 2.5 Flash-Lite** (`$0,10/$0,40` per MTok på betald tier för noll dataträning). Fallback för tvetydiga sidor (<0,75 konfidens): **Claude Sonnet 5.6** (`$2/$10` per MTok).
+* **Rationale:** Vid 782 modellerade anrop/mån (1,655 MTok in, 0,286 MTok ut) landar den månatliga AI-kostnaden på $0,15–$0,31/mån med hög precision på Structured Outputs och utan dataträningskrav.
+* **Critical 2026–2027 Deprecation Guardrails:** Enligt OpenAIs officiella deprecationslista stängdes `gpt-4.1-nano` den 23 okt 2026, `gpt-5-mini` och `gpt-5-nano` den 11 dec 2026, och `gpt-4.1`/`gpt-4.1-mini` stängs den 14 jan 2027 — dessa får INTE hårdkodas. Vidare höjs intro-priset på `gemini-3.8-flash` den 1 jan 2027 från $0,75/$3,75 till $1,50/$7,50.
+
+## 6. Agent Interface (Model Context Protocol)
+* **Decision:** Implementera MCP enligt specifikationen **2026-07-28** med både `stdio` (för lokal körning) och **Stateless Streamable HTTP** (`POST /mcp` på Cloudflare Worker).
+* **Rationale:** Revision `2026-07-28` gjorde MCP helt tillståndslöst på protokollagret (borttagen `Mcp-Session-Id` och `initialize`-handshake, infört `server/discover`, obligatoriska `Mcp-Method`/`Mcp-Name`-headers för routing/rate-limiting samt `ttlMs`/`cacheScope` för cachning). Det passar serverless Cloudflare Workers utan klibbiga sessioner eller Durable Objects.
+
+---
+
+### 4. Teknisk implementeringsplan: `specs/001-deal-radar/plan.md`
+
+Den tekniska planen omsätter förundersökningen i en femlagers-arkitektur som uppfyller varje konstitutionsgrind. Innan de enskilda kodmodulerna och kvotkalkylerna listas visar systemskissen nedan hur de fem lagren hänger ihop från råa källor till agentanrop.
+
+
+
+Här följer det färdiga `plan.md`-dokumentet med förkontrollerade konstitutionsgrindar och mappstruktur.
+
+# Implementation Plan: DevDeal Radar (001-deal-radar)
+
+## Constitution Check (Pre-Implementation Gates)
+* [x] **Article I (Legality & Terms):** RSS + batchad `videos.list` (0 skrapning av YouTube); 30-dagars `expires_at`-rensning på `raw_ingests`; `DEPLOYMENT_MODE`-flagga styr SponsorBlock (CC BY-NC-SA 4.0); ingen Reddit-adapter; `robots.txt`/ToS-check i webbfetcher.
+* [x] **Article II (Cost & Quota):** Deterministisk förfiltrering (ETag, SHA-256 innehållshash, regex/metadata) innan LLM; indexerade D1-frågor; hård budgetspärr i extraktorn.
+* [x] **Article III (Security):** HTML-stripping + XML-inkapsling (`<untrusted_source_content>`) mot prompt-injektion; strikt read-only-design utan automatiska signups; alla hemligheter i GitHub Secrets och Wrangler Secrets.
+* [x] **Article IV (Privacy & Disclosure):** Ingen användar-PII lagras; UTM-stripping för kanonisering; `is_affiliate_or_creator_link` bevaras för transparent märkning.
+* [x] **Article V (Verifiability):** Separata `value_usd_min`/`value_usd_max`, fullständiga behörighetsflaggor, `evidence_quote` och periodisk HTTP-verifiering.
+* [x] **Article VI (Contracts & Tests):** JSON Schema, REST- och MCP-kontrakt definierade i `contracts/`; offline-fixturetester i CI.
+* [x] **Article VII (Model Agnostic):** Provider-abstraktion i `services/ingestors/src/llm/client.py` med konfigurering via `LLM_PRIMARY_MODEL` och `LLM_FALLBACK_MODEL`.
+
+## Architecture & Component Layout
+Projektet organiseras som ett monorepo med tydlig gräns mellan Edge-runtime (TypeScript) och Batch-ingestors (Python 3.12):
+
+* `apps/edge-worker/` — **Cloudflare Worker (TypeScript + Hono)**
+  - `src/index.ts` — Huvudrouter för REST API (`/api/v1/*`) och MCP-endpoint (`POST /mcp`).
+  - `src/email-handler.ts` — Cloudflare Email Worker med `postal-mime` som tar emot nyhetsbrev, separerar sponsblock och skriver till D1 `raw_ingests`.
+  - `src/mcp/server.ts` — Stateless Streamable HTTP MCP-server (`2026-07-28`): implementerar `server/discover`, `tools/list`, `tools/call`, `Origin`-validering samt verifierar `Mcp-Method`/`Mcp-Name`-headers mot JSON-RPC-kroppen.
+  - `src/cron/maintenance.ts` — En samlad daglig Cloudflare Cron Trigger (håller kontot på 1 av 5 tillåtna cron-triggers) som: (a) raderar utgångna `youtube_api`-råposter >30 dgr, (b) skickar utgångspåminnelser (30/14/3 dgr) och daglig digest via Cloudflare Email Sending / Discord webhook, samt (c) kan trigga GitHub Actions `workflow_dispatch` som backup.
+* `services/ingestors/` — **Python 3.12+ Batch Workers (körs via GitHub Actions)**
+  - `src/adapters/youtube_rss.py` — Läser YouTube Atom/RSS + batchad `videos.list` (`part=snippet,paidProductPlacementDetails`) + valfri SponsorBlock 4-char SHA-256 prefixlookup.
+  - `src/adapters/github_lists.py` — ETag-cachad (`If-None-Match`) diff-bevakning av `ripienaar/free-for-dev` och `cheahjs/free-llm-api-resources`.
+  - `src/adapters/community_apis.py` — HN Algolia (`search_by_date` med `created_at_i`) och Product Hunt GraphQL v2.
+  - `src/adapters/podcasts_rss.py` — RSS- och `<podcast:transcript>`-inhämtning för Syntax.fm, Changelog och Latent Space.
+  - `src/adapters/web_discovery.py` — Exa AI Auto Search & Monitors + prissidediff via Jina Reader (`r.jina.ai`) med Firecrawl Free som fallback.
+  - `src/pipeline/prefilter.py` — Deterministisk grindvakt (innehållshash, sponsringsheuristik, prompt-sanering).
+  - `src/pipeline/extractor.py` — Strukturerad LLM-extraktion validerad med Pydantic v2 mot `contracts/deal-extraction.schema.json`.
+  - `src/pipeline/dedup.py` — Redirect-följare, URL-kanonisering och vendor-normalisering.
+  - `src/pipeline/verifier.py` — Veckovis länk-, HTTP-status- och utgångsverifiering.
+* `packages/mcp-stdio/` — Tunn lokal MCP `stdio`-brygga som anropar Cloudflare Edge API för lokal användning i terminal/IDE utan manuell HTTP-konfiguration.
+* `.github/workflows/` — `ingest-frequent.yml` (var 6:e timme på minut 17: `17 */6 * * *`), `verify-and-discover.yml` (veckovis på udda minut: `23 3 * * 1`), `ci-tests.yml`.
+
+#### Kvantitativ budget-, token- och kvotkalkyl
+
+För att verifiera Artikel II i konstitutionen har vi modellerat ett realistiskt driftscenario för en aktiv soloutvecklare eller ett mindre DevOps-team: **25 bevakade YouTube-kanaler** (~200 videor/mån), **10 podcasts** (40 avsnitt/mån), **6 dagliga nyhetsbrev** (~132 mejl/mån), **5 GitHub-listor** med timvis ETag-polling, **Hacker News / Product Hunt**, **300 Exa-sökningar + 100 Exa Monitors/mån** samt veckovis diff-kontroll av **50 prissidor** (200 sidhämtningar/mån).
+
+Tack vare deterministisk förfiltrering — där osponsrade videor, `304 Not Modified`-svar och oförändrade prissidor aldrig skickas till någon språkmodell — når endast **482 extraktioner** (snitt 2 500 input-tokens inklusive cachebar systemprompt, 500 output-tokens) och **300 länk-/utgångsverifieringar** (snitt 1 500 input-tokens, 150 output-tokens) modellen varje månad. Det ger totalt **782 LLM-anrop/mån**, motsvarande **1,655 miljoner input-tokens** och **0,286 miljoner output-tokens**. Figuren nedan visar både månadskostnaden för fem aktuella modeller och hur stor marginal som återstår i respektive tjänsts gratiskvot.
+
+
+
+Skalningsmarginalen i arkitekturen är bred: även vid en tredubbling till 75 bevakade YouTube-kanaler och 150 prissidor stannar YouTube Data API under 0,03% av dagskvoten och LLM-notan med Claude Haiku 5.5 Batch under $0,50/månad. Observera att den valfria tredjepartskostnaden på $0,36/månad för videotranskript (t.ex. Importly à $0,003/video) som anges som referens i diagrammet enbart är tekniskt tillämplig i ett fristående verktyg helt utan YouTube Data API-nyckel — i vår officiella API-klient undviks transkriptskrapning helt för att strikt efterleva YouTube Developer Policy III.E.6. Vill du pressa AI-kostnaden till exakt $0 går det att routa helt publika prissidor via gratisnivån på Google AI Studio eller Groq (med medvetenhet om att data på dessa gratiskonton kan användas för modellträning), men för $0,15–$0,31/månad ger betald Claude Haiku 5.5 eller Gemini 2.5 Flash-Lite avsevärt högre stabilitet och datasekretess.
+
+---
+
+### 5. Datamodell: `specs/001-deal-radar/data-model.md`
+
+Datamodellen är skriven för SQLite / Cloudflare D1 med täckande index på varje filtrerings- och dedupliceringskolumn. Det är nödvändigt eftersom Cloudflare D1 mäter dagstaket på 5 miljoner radläsningar efter antal *skannade* rader — inte returnerade rader — och sedan den 1 september 2026 avvisar efterföljande frågor resten av dygnet (till 00:00 UTC) om kvoten spräcks.
+
+```sql
+-- specs/001-deal-radar/data-model.md (Cloudflare D1 / SQLite DDL)
+
+-- 1. Bevakade datakällor (YouTube-kanaler, nyhetsbrev, GitHub-repos, podcasts, Exa-frågor)
+CREATE TABLE sources (
+  id TEXT PRIMARY KEY,                          -- t.ex. 'yt_fireship', 'gh_free_for_dev'
+  source_type TEXT NOT NULL CHECK (source_type IN (
+    'youtube_rss', 'newsletter_email', 'podcast_rss',
+    'github_repo', 'hn_algolia', 'product_hunt',
+    'exa_monitor', 'pricing_page', 'manual'
+  )),
+  name TEXT NOT NULL,
+  source_url TEXT NOT NULL,
+  external_id TEXT,                             -- t.ex. YouTube channel_id 'UCsBjURrPoezykLs9EqgamOA'
+  etag TEXT,                                    -- För GitHub/HTTP 304 Not Modified (0 kvot)
+  last_cursor TEXT,                             -- Senaste created_at_i / video_id / commit_sha
+  last_polled_at TEXT,
+  priority INTEGER NOT NULL DEFAULT 50,         -- 100 = Fireship/kärnkanaler
+  is_active INTEGER NOT NULL DEFAULT 1,
+  requires_non_commercial INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_sources_active_type ON sources(is_active, source_type);
+
+-- 2. Råa inhämtningar med hård 30-dagars utgångstid för YouTube API-data (YouTube Policy III.E.4)
+CREATE TABLE raw_ingests (
+  id TEXT PRIMARY KEY,
+  source_id TEXT NOT NULL REFERENCES sources(id),
+  external_item_id TEXT NOT NULL,               -- video_id, message_id, hn_object_id, commit_sha
+  source_url TEXT NOT NULL,
+  content_sha256 TEXT NOT NULL,                 -- Hindrar dubbel LLM-extraktion
+  raw_payload_json TEXT NOT NULL,               -- Strippad/sanerad text + metadata
+  prefilter_status TEXT NOT NULL CHECK (prefilter_status IN (
+    'pending', 'skipped_no_signal', 'queued_llm',
+    'extracted', 'needs_manual_review', 'failed'
+  )),
+  ingested_at TEXT NOT NULL,
+  expires_at TEXT                               -- OBLIGATORISK (ingested_at + 30 dgr) för youtube_rss/api
+);
+CREATE UNIQUE INDEX idx_raw_source_item ON raw_ingests(source_id, external_item_id);
+CREATE INDEX idx_raw_prefilter ON raw_ingests(prefilter_status, ingested_at);
+CREATE INDEX idx_raw_expires ON raw_ingests(expires_at) WHERE expires_at IS NOT NULL;
+
+-- 3. Normaliserade leverantörer (dedupliceringsankare)
+CREATE TABLE vendors (
+  id TEXT PRIMARY KEY,                          -- slug, t.ex. 'exa-ai', 'microsoft-azure'
+  name TEXT NOT NULL,
+  normalized_name TEXT NOT NULL,                -- gemener, utan AB/Inc/AI-suffix
+  primary_domain TEXT NOT NULL UNIQUE,          -- t.ex. 'exa.ai'
+  pricing_url TEXT,
+  startup_program_url TEXT,
+  last_pricing_sha256 TEXT,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX idx_vendors_norm_name ON vendors(normalized_name);
+
+-- 4. Verifierade och strukturerade deals
+CREATE TABLE deals (
+  id TEXT PRIMARY KEY,
+  vendor_id TEXT NOT NULL REFERENCES vendors(id),
+  title TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN (
+    'cloud_infra', 'llm_api', 'ai_agent_platform', 'devops_ci',
+    'database', 'observability', 'gpu_compute', 'dev_tools', 'public_grant'
+  )),
+  deal_type TEXT NOT NULL CHECK (deal_type IN (
+    'always_free', 'welcome_credit', 'monthly_free_credit',
+    'startup_grant', 'promo_code', 'hackathon_credit', 'eu_public_grant'
+  )),
+  status TEXT NOT NULL CHECK (status IN (
+    'CANDIDATE', 'ACTIVE', 'EXPIRING_SOON', 'EXPIRED', 'BROKEN_LINK', 'DISCONTINUED'
+  )),
+  canonical_url TEXT NOT NULL,                  -- UTM/fbclid/gclid strippade
+  redemption_url TEXT NOT NULL,                 -- Faktisk klicklänk (inkl. ev. krav-kod/ref)
+  is_affiliate_or_creator_link INTEGER NOT NULL DEFAULT 0,
+  promo_code TEXT,
+  value_usd_min REAL,                           -- Direkt nåbart (t.ex. $2000 Google Start)
+  value_usd_max REAL,                           -- Max villkorat (t.ex. $350000 Google AI Scale)
+  value_display TEXT NOT NULL,                  -- t.ex. '$10/mån gratis' eller '50 000 GPU-timmar'
+  validity_months INTEGER,                      -- t.ex. 6, 12, 24 (NULL = löpande/always free)
+  -- Behörighetsgrindar (indexeras för snabb profilfiltrering)
+  bootstrapped_ok INTEGER NOT NULL DEFAULT 1,
+  requires_vc INTEGER NOT NULL DEFAULT 0,
+  requires_registered_company INTEGER NOT NULL DEFAULT 0,
+  requires_credit_card INTEGER NOT NULL DEFAULT 0,
+  student_only INTEGER NOT NULL DEFAULT 0,
+  eu_sweden_eligible INTEGER NOT NULL DEFAULT 1,
+  data_training_opt_in_required INTEGER NOT NULL DEFAULT 0,
+  -- Spårbarhet och verifiering
+  conditions_summary TEXT NOT NULL,
+  evidence_quote TEXT NOT NULL,
+  confidence_score REAL NOT NULL,               -- 0.00 - 1.00
+  sighting_count INTEGER NOT NULL DEFAULT 1,
+  first_seen_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL,
+  last_verified_at TEXT,
+  last_http_status INTEGER,
+  offer_deadline_at TEXT                        -- Fast slutdatum (t.ex. '2027-01-12T14:00:00+01:00')
+);
+CREATE UNIQUE INDEX idx_deals_dedup ON deals(vendor_id, canonical_url, COALESCE(promo_code, ''));
+CREATE INDEX idx_deals_active_filter ON deals(status, category, bootstrapped_ok, eu_sweden_eligible, value_usd_min DESC);
+CREATE INDEX idx_deals_verify_queue ON deals(status, last_verified_at);
+
+-- 5. Observationer (kopplar en Deal till alla källor som nämnt den, t.ex. Fireship + TLDR)
+CREATE TABLE deal_sightings (
+  id TEXT PRIMARY KEY,
+  deal_id TEXT NOT NULL REFERENCES deals(id) ON DELETE CASCADE,
+  source_id TEXT NOT NULL REFERENCES sources(id),
+  sighting_url TEXT NOT NULL,                   -- Länk till YouTube-video, HN-tråd eller nyhetsbrev
+  creator_or_publication TEXT,
+  seen_at TEXT NOT NULL
+);
+CREATE INDEX idx_sightings_deal ON deal_sightings(deal_id);
+
+-- 6. Användarens aktiverade krediter & utgångslarm (Anti-auto-billing-skydd)
+CREATE TABLE user_claims (
+  id TEXT PRIMARY KEY,
+  deal_id TEXT NOT NULL REFERENCES deals(id),
+  account_alias TEXT NOT NULL,                  -- t.ex. 'mitt-ab-aws-prod' (ALDRIG lösenord/kortnr)
+  activated_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  credit_amount_usd REAL,
+  auto_bills_after_expiry INTEGER NOT NULL DEFAULT 1,
+  alert_30d_sent INTEGER NOT NULL DEFAULT 0,
+  alert_14d_sent INTEGER NOT NULL DEFAULT 0,
+  alert_3d_sent INTEGER NOT NULL DEFAULT 0,
+  notes TEXT
+);
+CREATE INDEX idx_claims_expiry ON user_claims(expires_at, alert_30d_sent, alert_14d_sent, alert_3d_sent);
+```
+
+Varje upptäckt länk följer upp till 5 HTTP-omdirigeringar för att lösa upp förkortare (som `ntck.co` eller sponsrade vanity-länkar) till slutdestinationen, sparar originallänken i `redemption_url` när den krävs för att rabatten ska triggas, men strippar spårningsparametrar (`utm_*`, `fbclid`, `gclid`, `ref`) för `canonical_url` och dubblettindexet `idx_deals_dedup`. En deal går från `CANDIDATE` till `ACTIVE` när HTTP-verifieraren bekräftat status 200 och `confidence_score ≥ 0,75`. Två på varandra följande 404/410-svar sätter status till `BROKEN_LINK`, medan passerat `offer_deadline_at` eller tydlig stängningstext på målsidan sätter status till `EXPIRED`.
+
+---
+
+### 6. Kontrakt: `specs/001-deal-radar/contracts/`
+
+Här definieras de tre kontrakt som styr LLM-extraktorn, REST-API:et och kodningsagenternas MCP-gränssnitt.
+
+#### A. Strikt JSON Schema för LLM-extraktion (`contracts/deal-extraction.schema.json`)
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devdeal-radar.local/schemas/deal-extraction.schema.json",
+  "title": "ExtractedDealBatch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contains_deal", "needs_manual_review", "deals"],
+  "properties": {
+    "contains_deal": { "type": "boolean" },
+    "needs_manual_review": {
+      "type": "boolean",
+      "description": "True om källan tycks sponsrad men saknar konkreta villkor/koder i den skriftliga texten."
+    },
+    "deals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vendor_name", "vendor_domain", "title", "category", "deal_type",
+          "redemption_url", "is_affiliate_or_creator_link", "promo_code",
+          "value_usd_min", "value_usd_max", "value_display", "validity_months",
+          "eligibility_gates", "conditions_summary", "evidence_quote",
+          "confidence_score", "offer_deadline_at"
+        ],
+        "properties": {
+          "vendor_name": { "type": "string", "minLength": 1 },
+          "vendor_domain": { "type": "string", "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$" },
+          "title": { "type": "string", "maxLength": 120 },
+          "category": {
+            "type": "string",
+            "enum": [
+              "cloud_infra", "llm_api", "ai_agent_platform", "devops_ci",
+              "database", "observability", "gpu_compute", "dev_tools", "public_grant"
+            ]
+          },
+          "deal_type": {
+            "type": "string",
+            "enum": [
+              "always_free", "welcome_credit", "monthly_free_credit",
+              "startup_grant", "promo_code", "hackathon_credit", "eu_public_grant"
+            ]
+          },
+          "redemption_url": { "type": "string", "format": "uri" },
+          "is_affiliate_or_creator_link": { "type": "boolean" },
+          "promo_code": { "type": ["string", "null"] },
+          "value_usd_min": { "type": ["number", "null"], "minimum": 0 },
+          "value_usd_max": { "type": ["number", "null"], "minimum": 0 },
+          "value_display": { "type": "string", "maxLength": 60 },
+          "validity_months": { "type": ["integer", "null"], "minimum": 1 },
+          "eligibility_gates": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "bootstrapped_ok", "requires_vc", "requires_registered_company",
+              "requires_credit_card", "student_only", "eu_sweden_eligible",
+              "data_training_opt_in_required"
+            ],
+            "properties": {
+              "bootstrapped_ok": { "type": "boolean" },
+              "requires_vc": { "type": "boolean" },
+              "requires_registered_company": { "type": "boolean" },
+              "requires_credit_card": { "type": "boolean" },
+              "student_only": { "type": "boolean" },
+              "eu_sweden_eligible": { "type": "boolean" },
+              "data_training_opt_in_required": { "type": "boolean" }
+            }
+          },
+          "conditions_summary": { "type": "string", "maxLength": 400 },
+          "evidence_quote": { "type": "string", "maxLength": 240 },
+          "confidence_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "offer_deadline_at": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
+```
+
+#### B. REST API-kontrakt (`contracts/rest-api.md`)
+
+Samtliga skrivande anrop kräver `Authorization: Bearer <API_TOKEN>` (lagrat som Cloudflare Worker Secret).
+
+| Metod & Sökväg | Syfte | Nyckelparametrar / Body |
+| :--- | :--- | :--- |
+| `GET /api/v1/deals` | Sök och filtrera verifierade deals | `category`, `deal_type`, `bootstrapped_ok=true`, `eu_sweden_eligible=true`, `exclude_training_opt_in=true`, `min_usd`, `q`, `limit` (max 50) |
+| `GET /api/v1/vendors/{domain}/deals` | Hämta alla aktiva deals & koder för en specifik leverantör | Ex. `/api/v1/vendors/exa.ai/deals` |
+| `POST /api/v1/ingest/manual` | Skicka in en valfri kampanjsida, YouTube-länk eller tips för extraktion | `{ "url": "https://...", "note": "Fireship-sponsor" }` |
+| `POST /api/v1/claims` | Registrera aktiverad kredit för utgångslarm | `{ "deal_id": "...", "account_alias": "ab-azure-prod", "activated_at": "...", "expires_at": "...", "credit_amount_usd": 5000 }` |
+| `GET /api/v1/claims/expiring` | Lista aktiverade krediter som förfaller inom `days` (standard 30) | `days=30` |
+
+#### C. MCP-serverkontrakt enligt 2026-07-28 (`contracts/mcp-tools-2026-07-28.json`)
+
+Servern implementerar MCP-revision **`2026-07-28`** (*Stateless Streamable HTTP* på `POST /mcp`, utan `Mcp-Session-Id` och utan separat GET-ström). Servern måste validera `Origin`-headern (HTTP `403 Forbidden` vid ogiltig origin), kontrollera att routing-headers (`MCP-Protocol-Version: 2026-07-28`, `Mcp-Method`, `Mcp-Name`) stämmer med JSON-RPC-kroppen, implementera `server/discover` samt förse `tools/list`-svar med `ttlMs` och `cacheScope`.
+
+```json
+{
+  "protocolVersion": "2026-07-28",
+  "transport": {
+    "remote": "streamable-http",
+    "endpoint": "POST /mcp",
+    "requiredHeaders": ["MCP-Protocol-Version", "Mcp-Method", "Mcp-Name"],
+    "localBridge": "stdio"
+  },
+  "caching": {
+    "toolsList": { "ttlMs": 3600000, "cacheScope": "global" }
+  },
+  "tools": [
+    {
+      "name": "search_dev_deals",
+      "description": "Sök verifierade DevOps-, AI-, moln- och agentkrediter filtrerade efter användarens behörighetsprofil.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "cloud_infra", "llm_api", "ai_agent_platform", "devops_ci",
+              "database", "observability", "gpu_compute", "dev_tools", "public_grant"
+            ],
+            "x-mcp-header": "Category"
+          },
+          "query": { "type": "string", "description": "Fritext, t.ex. 'vector database' eller 'sandbox'" },
+          "bootstrapped_only": { "type": "boolean", "default": true },
+          "eu_sweden_only": { "type": "boolean", "default": true },
+          "exclude_data_training": { "type": "boolean", "default": false },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 10 }
+        }
+      }
+    },
+    {
+      "name": "check_vendor_perks",
+      "description": "Kontrollera omedelbart om en specifik leverantör eller domän har aktiv rabattkod, creator-deal eller startup-krediter innan köp.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["vendor_or_domain"],
+        "properties": {
+          "vendor_or_domain": {
+            "type": "string",
+            "description": "Leverantörsnamn eller domän, t.ex. 'exa.ai', 'railway.app', 'e2b.dev'"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_expiring_credits",
+      "description": "Lista aktiverade moln- och API-krediter som löper ut inom angivet antal dagar för att undvika auto-billing.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "within_days": { "type": "integer", "minimum": 1, "maximum": 365, "default": 30 }
+        }
+      }
+    },
+    {
+      "name": "submit_deal_url",
+      "description": "Köa en nyupptäckt URL (t.ex. från en video eller bloggpost) för deterministisk verifiering och strukturerad extraktion.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": { "type": "string", "format": "uri" },
+          "context_note": { "type": "string", "maxLength": 200 }
+        }
+      }
+    }
+  ]
+}
+```
+
+---
+
+### 7. Beroendeordnad uppgiftslista: `specs/001-deal-radar/tasks.md`
+
+Uppgifterna följer GitHub Spec Kits konventioner: kausalt ordnade faser (`Setup` → `Foundational` → en fas per User Story), parallelliserbara uppgifter märkta `[P]` (rör separata filer), spårbarhetstaggar `[US1]`–`[US6]` och verifierbara kontrollpunkter.
+
+# Tasks: DevDeal Radar (001-deal-radar)
+
+## Phase 1: Setup (Project Initialization)
+- [ ] T001 Initiera monorepo-struktur (`apps/edge-worker`, `services/ingestors`, `packages/mcp-stdio`, `config/sources.seed.yaml`) och `.gitignore` enligt `plan.md`.
+- [ ] T002 [P] Konfigurera TypeScript, Hono, Wrangler v4 och `postal-mime` i `apps/edge-worker/package.json` samt `wrangler.toml` (med D1- och Email Sending-bindings).
+- [ ] T003 [P] Konfigurera Python 3.12-projekt med `uv` (`pyproject.toml`, Pydantic v2, httpx, feedparser, pytest, ruff) i `services/ingestors/`.
+- [ ] T004 [P] Skapa `config/sources.seed.yaml` med initiala källor: Fireship (`UCsBjURrPoezykLs9EqgamOA`), NetworkChuck (`UC9x0AN7BWHpCDHSm9NiJFJQ`), DevOps & AI Toolkit, Theo, `ripienaar/free-for-dev`, `cheahjs/free-llm-api-resources`, HN Algolia-frågor, Syntax.fm/Changelog/Latent Space RSS och svenska Mimer/Vinnova/NCSC-bevakningslänkar.
+
+**Checkpoint:** Båda miljöerna (`wrangler dev` och `uv run pytest`) startar lokalt utan fel.
+
+## Phase 2: Foundational (Blocking Prerequisites)
+- [ ] T005 Skapa SQL-migrering `apps/edge-worker/migrations/0001_initial.sql` från `data-model.md` inklusive alla obligatoriska index och verifiera frågeplaner med `EXPLAIN QUERY PLAN`.
+- [ ] T006 Implementera gemensam D1-åtkomstklient (både Worker binding i `apps/edge-worker/src/db.ts` och Cloudflare D1 REST/bridge-klient i `services/ingestors/src/db/client.py`).
+- [ ] T007 [P] Implementera leverantörsoberoende LLM-klient med strukturerad JSON Schema-validering, prompt caching och månatlig budgetspärr i `services/ingestors/src/llm/client.py`.
+- [ ] T008 [P] Implementera deterministisk förfiltrering, HTML-stripping och `<untrusted_source_content>`-inkapsling mot prompt-injektion i `services/ingestors/src/pipeline/prefilter.py`.
+- [ ] T009 [P] Skapa offline-testfixtures för RSS, YouTube API, e-post, GitHub-diffar och prissidor i `services/ingestors/tests/fixtures/`.
+
+**Checkpoint:** D1-migrering körs rent lokalt, inga full-table scans på huvudfrågor, och enhetstester för `prefilter.py` passerar.
+
+## Phase 3: User Story 1 — YouTube-sponsorer & skaparkoder [US1]
+- [ ] T010 [US1] Implementera nyckelfri YouTube RSS-läsare + batchad `videos.list`-berikning (`part=snippet,paidProductPlacementDetails`, max 50 ID:n/anrop) med 30-dagars `expires_at` i `services/ingestors/src/adapters/youtube_rss.py`.
+- [ ] T011 [P] [US1] Implementera K-anonym SponsorBlock-lookup (4-teckens SHA-256 hash-prefix) låst bakom `DEPLOYMENT_MODE=personal_non_commercial` i `services/ingestors/src/adapters/sponsorblock.py`.
+- [ ] T012 [US1] Skriv offline-kontraktstester för US1 Given/When/Then-scenarier (osponsrad video hoppas över, sponsrad med kod extraheras, sponsrad utan kod i text flaggas `needs_manual_review`) i `services/ingestors/tests/test_us1_youtube.py`.
+
+**Checkpoint:** US1 passerar alla tester och förbrukar 0 LLM-tokens på osponsrade videor samt 1 API-enhet per batch om 50 videor.
+
+## Phase 4: User Story 2 — Nyhetsbrev, podcasts, GitHub, HN/PH & Exa [US2]
+- [ ] T013 [P] [US2] Implementera Cloudflare Email Worker med `postal-mime` som extraherar sponsrade nyhetsbrevsblock och sparar i `raw_ingests` (`apps/edge-worker/src/email-handler.ts`).
+- [ ] T014 [P] [US2] Implementera ETag-cachad (`If-None-Match` → 304) diff-adapter för `ripienaar/free-for-dev` och `cheahjs/free-llm-api-resources` i `services/ingestors/src/adapters/github_lists.py`.
+- [ ] T015 [P] [US2] Implementera podcast-RSS-adapter med stöd för show notes och `<podcast:transcript>` i `services/ingestors/src/adapters/podcasts_rss.py`.
+- [ ] T016 [P] [US2] Implementera HN Algolia (`search_by_date` med `created_at_i`-cursor) och Product Hunt GraphQL v2-adapter i `services/ingestors/src/adapters/community_apis.py`.
+- [ ] T017 [P] [US2] Implementera Exa AI Auto Search/Monitors och `robots.txt`-respekterande Jina Reader + Firecrawl Free-adapter i `services/ingestors/src/adapters/web_discovery.py`.
+- [ ] T018 [US2] Skriv integrations- och fixturetester för US2 i `services/ingestors/tests/test_us2_sources.py` och `apps/edge-worker/tests/email-handler.test.ts`.
+
+**Checkpoint:** Samtliga sex källtyper levererar normaliserade `raw_ingests` med korrekt ETag/hash-caching.
+
+## Phase 5: User Story 3 — Extraktion, behörighetsklassificering & deduplicering [US3]
+- [ ] T019 [US3] Implementera Pydantic-modeller som exakt speglar `contracts/deal-extraction.schema.json` samt extraktionspipeline (primär Haiku 5.5 / Gemini 2.5 Flash-Lite, fallback Sonnet 5.6 vid låg konfidens) i `services/ingestors/src/pipeline/extractor.py`.
+- [ ] T020 [US3] Implementera redirect-följare, URL-kanonisering (UTM-stripping med bevarad `redemption_url`), leverantörsnormalisering och upsert av `deals` + `deal_sightings` i `services/ingestors/src/pipeline/dedup.py`.
+- [ ] T021 [US3] Skriv automatiserade tester för US3 (UTM-sammanslagning, VC vs. bootstrapped-uppdelning, dataträningsflagga) i `services/ingestors/tests/test_us3_extraction_dedup.py`.
+
+**Checkpoint:** Dubbletter från olika kanaler slås samman korrekt och inga ogiltiga JSON-utdata kan passera in i databasen.
+
+## Phase 6: User Story 4 & 5 — Verifiering, portfölj & aviseringar [US4] [US5]
+- [ ] T022 [US4] Implementera veckovis HTTP- och utgångsverifierare (200/404/410 + semantisk slutkontroll + prisside-hashdiff) i `services/ingestors/src/pipeline/verifier.py`.
+- [ ] T023 [US5] Implementera REST API-endpoints (`/api/v1/deals`, `/api/v1/vendors/:domain/deals`, `/api/v1/ingest/manual`, `/api/v1/claims`, `/api/v1/claims/expiring`) med Bearer-autentisering i `apps/edge-worker/src/routes/api.ts`.
+- [ ] T024 [US5] Implementera samlad daglig Cloudflare Cron Trigger (`apps/edge-worker/src/cron/maintenance.ts`) för: (1) 30-dagars rensning av `youtube_api`-rådata, (2) utgångslarm 30/14/3 dagar för `user_claims`, och (3) daglig/direkt deal-digest via Cloudflare Email Sending (verifierad mottagare) eller Discord webhook.
+- [ ] T025 [US4] [US5] Skriv tester för statusövergångar (`ACTIVE` → `BROKEN_LINK`/`EXPIRED`), 30-dagars YouTube-rensning och idempotenta utgångslarm i `apps/edge-worker/tests/maintenance.test.ts`.
+
+**Checkpoint:** Hela livscykeln från upptäckt till verifiering, utgångslarm och juridisk rensning fungerar ände-till-ände.
+
+## Phase 7: User Story 6 — MCP-server (2026-07-28), CI/CD & Drift [US6]
+- [ ] T026 [US6] Implementera Stateless Streamable HTTP MCP-server (`POST /mcp`, `server/discover`, `tools/list` med `ttlMs`/`cacheScope`, `Origin`-validering, `Mcp-Method`/`Mcp-Name`-kontroll samt verktygen `search_dev_deals`, `check_vendor_perks`, `get_expiring_credits`, `submit_deal_url`) i `apps/edge-worker/src/mcp/server.ts`.
+- [ ] T027 [P] [US6] Implementera lokal `stdio`-brygga i `packages/mcp-stdio/index.ts` för direkt inkoppling i Claude Code, Cursor och Gemini CLI.
+- [ ] T028 [P] Skapa GitHub Actions-workflows på udda minuter (`.github/workflows/ingest-frequent.yml` på `17 */6 * * *`, `.github/workflows/verify-weekly.yml` på `23 3 * * 1`, `.github/workflows/ci.yml`).
+- [ ] T029 [US6] Skriv MCP-kontraktstester (verifiera HTTP 403 vid fel `Origin`, 400 vid header/body-mismatch och korrekta verktygssvar) i `apps/edge-worker/tests/mcp.test.ts`.
+- [ ] T030 Kör slutlig `/speckit-converge` mot hela kodbasen, åtgärda eventuella avvikelser och publicera med `wrangler deploy`.
+
+---
+
+### 8. Kvalitetschecklista och snabbstart: `checklists/requirements.md` & `quickstart.md`
+
+Före `/speckit-implement` granskar du specifikationen mot följande checklista (motsvarande `/speckit-checklist`, där kryssrutorna är granskarägda och bockas av manuellt):
+
+# Requirements Quality Checklist (Reviewer-Owned)
+
+- [ ] **Juridik & Policy:** Är YouTubes 30-dagars rensningsregel och förbudet mot direkt/indirekt YouTube-skrapning entydigt definierade i både `constitution.md` och `data-model.md`?
+- [ ] **Licensskydd:** Är SponsorBlock strikt spärrad bakom `DEPLOYMENT_MODE=personal_non_commercial` så att CC BY-NC-SA 4.0 inte bryts vid eventuell framtida kommersialisering?
+- [ ] **Kvot- och kostnadssäkerhet:** Har alla frekventa D1-frågor täckande SQL-index (`EXPLAIN QUERY PLAN` verifierat) och är antalet Cloudflare Cron Triggers ≤ 2 (av 5 tillåtna på Free)?
+- [ ] **Ingen utdaterad API/modell:** Är Reddit exkluderat och är avvecklade LLM-modeller (`gpt-4.1-*`, `gpt-5-mini/nano`) helt frånvarande ur standardkonfigurationen?
+- [ ] **Behörighetstydlighet:** Skiljer extraktionsschemat skarpt mellan `value_usd_min` (utan VC) och `value_usd_max` (med VC/milstolpar) samt flaggar `data_training_opt_in_required`?
+- [ ] **Säkerhetsgräns:** Kapslas all obetrodd extern text in innan LLM-anrop och saknar verktyget helt skrivmöjligheter mot externa betalkonton?
+- [ ] **MCP-efterlevnad:** Validerar `POST /mcp` både `Origin`-headern och överensstämmelsen mellan `Mcp-Method`/`Mcp-Name` och JSON-RPC-kroppen enligt `2026-07-28`?
+
+#### Snabbstart: Exekvera Spec Kit i din kodningsagent (`quickstart.md`)
+
+När filerna ligger på plats kör du följande fem steg i Claude Code, Cursor eller GitHub Copilot:
+
+1. **Lägg in miljöhemligheter före första deploy:** Sätt `YOUTUBE_API_KEY`, `ANTHROPIC_API_KEY` (eller `GEMINI_API_KEY`), `EXA_API_KEY`, `FIRECRAWL_API_KEY`, `GITHUB_TOKEN`, `PRODUCTHUNT_TOKEN` och `DEAL_RADAR_API_TOKEN` i både GitHub Repository Secrets och via `wrangler secret put`.
+2. **Verifiera konsistens innan kod skrivs:** Kör `/speckit-analyze` i agentchatten och säkerställ att 0 konflikter eller ouppfyllda krav rapporteras mellan `constitution.md`, `spec.md`, `plan.md`, `data-model.md`, `contracts/` och `tasks.md`.
+3. **Bygg stegvis per fas:** Kör `/speckit-implement Utför endast Phase 1 och Phase 2 (T001–T009) och stanna för granskning.` Upprepa därefter fas för fas till Phase 7 så att varje migrering och adapter granskas innan nästa steg.
+4. **Konvergera mot specifikationen:** Efter slutförd implementation, kör `/speckit-converge`. Om agenten hittar glapp och lägger till nya uppgifter i slutet av `tasks.md`, upprepa `/speckit-implement` följt av `/speckit-converge` tills status rapporteras som **`Converged`**.
+5. **Koppla in din MCP-server:** Peka din kodningsagents MCP-konfiguration mot din driftsatta `https://deals.din-doman.se/mcp` (eller lokal `packages/mcp-stdio`) och fråga direkt i vardagen: *"Kolla via DevDeal Radar vilka gratis krediter eller Fireship-koder som gäller för en agentsandlåda och vektor-databas för ett svenskt bootstrapped AB."*
+
+---
+
+## Omedelbar 7-dagars handlingsplan
+
+Medan din kodningsagent implementerar **DevDeal Radar** enligt ovanstående Spec Kit kan du redan första veckan säkra de mest tidskritiska vinsterna manuellt:
+
+1. **Dag 1–2 (Tidskritiskt i Sverige):** Om du driver ett svenskt innovativt teknikbolag, kontrollera omedelbart utlysningstexten för **Vinnova Innovativa Startups 2026** (upp till 500 000 SEK, deadline **12 januari 2027 kl. 14:00**) samt **NCSC:s cybersäkerhetsutlysning** (upp till 1 000 000 SEK) och förbered bolagspaketet (org.nr, domänmatchad mejl, aktiv hemsida utan AI-slop).
+2. **Dag 2–3 (Noll-kostnadsverktyg för agentbygge):** Hämta direkt ut **Exa Starter** ($10/mån gratis utan kort), **Firecrawl Free** (1 000 krediter/mån), en **Jina Reader**-nyckel (10M gratis tokens) och ett **Cloudflare Free**-konto med Email Routing — samma tjänster driver också din egen DevDeal Radar.
+3. **Dag 4–5 (Self-serve startup-krediter när du är redo att bygga):** Ansök om **Cloudflare for Startups** ($10 000 utan VC), kontrollera och sök **E2B for Startups** (upp till $20 000 enligt tredjepartsregister om du bygger AI-agenter) samt — när du har färdig MVP och planerad förbrukning inom 12 månader — **Microsoft for Startups** ($200 → $5 000 med ett nytt personligt Microsoft-konto) eller **Google for Startups Start** ($2 000 + 12 mån Workspace Business Plus). Lägg direkt in alla utgångsdatum i kalendern och aktivera budgetlarm.
+4. **Dag 6–7 (Automatisera framtida fångst):** Initiera `devdeal-radar` med `specify init`, kör `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`, prenumerera via din nya dedikerade e-postadress (`deals@din-doman.se`) på TLDR DevOps/AI/Dev, Bytes.dev och Console.dev, och låt verktyget framöver sköta bevakningen åt dig.

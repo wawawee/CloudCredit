@@ -1,0 +1,6 @@
+{
+  "name": "DevDeal Radar",
+  "description": "Hitta, filtrera, verifiera och bevaka välkomsterbjudanden, molnkrediter, sponsorkoder och svenska/EU-bidrag för nystartade DevOps- och AI-team.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
