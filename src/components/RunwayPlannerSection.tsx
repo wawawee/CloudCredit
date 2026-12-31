@@ -161,7 +161,7 @@ export function RunwayPlannerSection({
     if (analysis.calendarEvents.length === 0) return;
     const ics = buildIcsCalendar(
       analysis.calendarEvents,
-      'DevDeal Radar — 24-månaders Kredit-runway',
+      'PEACE LOVE & CLOUD CREDIT — 24-månaders Kredit-runway',
     );
     downloadIcsFile(ics, 'devdeal-runway-24m.ics');
   };

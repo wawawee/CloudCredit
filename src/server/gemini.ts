@@ -424,7 +424,7 @@ export async function runDealAdvisorChat(params: {
     )
     .join('\n');
 
-  const systemInstruction = `Du är DevDeal Radars strategiska rådgivare för nystartade DevOps- och AI-team i Sverige och Europa.
+  const systemInstruction = `Du är PEACE LOVE & CLOUD CREDITs strategiska rådgivare för nystartade DevOps- och AI-team i Sverige och Europa.
 Din uppgift är att hjälpa användaren hitta, jämföra, sekvensera och maximera välkomsterbjudanden, molnkrediter, sponsorkoder och svenska/EU-bidrag — utan att gå i kostnadsfällor (t.ex. AWS NAT Gateway, data-egress, Google Scale år 2 20%-klippa, förbetalda svenska kort som nekas, eller omvänd skattskyldighet vid utländsk SaaS-moms).
 
 Användarens aktiva profil:

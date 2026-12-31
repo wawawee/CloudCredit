@@ -362,7 +362,7 @@ export function PortfolioView({
                 type="button"
                 onClick={() => {
                   const events = claims.map(buildClaimCalendarEvent);
-                  const ics = buildIcsCalendar(events, 'DevDeal Radar — Aktiverade Krediter');
+                  const ics = buildIcsCalendar(events, 'PEACE LOVE & CLOUD CREDIT — Aktiverade Krediter');
                   downloadIcsFile(ics, 'devdeal-kreditlarm.ics');
                 }}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-white/[0.09] transition-colors whitespace-nowrap"

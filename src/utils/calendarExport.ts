@@ -52,7 +52,7 @@ function addDaysToIsoDate(dateStr: string, daysToAdd: number): string | null {
  */
 export function buildIcsCalendar(
   events: CalendarEventInput[],
-  calendarName = 'DevDeal Radar — Deadlines & Krediter',
+  calendarName = 'PEACE LOVE & CLOUD CREDIT — Deadlines & Krediter',
   now: Date = new Date(),
 ): string {
   const dtStamp = now
@@ -63,7 +63,7 @@ export function buildIcsCalendar(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//DevDeal Radar//DevOps Credit Tracker//SV',
+    'PRODID:-//PEACE LOVE & CLOUD CREDIT//Jinderman Labs//SV',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(calendarName)}`,

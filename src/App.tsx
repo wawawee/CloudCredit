@@ -401,10 +401,11 @@ export default function App() {
     <div className="min-h-screen bg-radar-canvas text-[#0F172A] dark:text-slate-100 flex">
       {/* Desktop Fixed Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-[#090D16]/90 dark:backdrop-blur-xl border-r border-slate-200 dark:border-white/[0.08] z-30">
-        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200 dark:border-white/[0.08] shrink-0">
+        <div className="h-16 px-4 flex items-center gap-2.5 border-b border-slate-200 dark:border-white/[0.08] shrink-0">
           <Radar className="w-5 h-5 text-[#0369A1] dark:text-sky-400 shrink-0" />
-          <span className="font-display text-lg font-bold tracking-tight text-slate-950 dark:text-white whitespace-nowrap">
-            DevDeal Radar
+          <span className="font-display text-[13px] leading-[1.15] font-bold tracking-wider uppercase text-slate-950 dark:text-white">
+            PEACE LOVE &amp;
+            <span className="block text-[#0369A1] dark:text-sky-400">CLOUD CREDIT</span>
           </span>
         </div>
 
@@ -448,11 +449,12 @@ export default function App() {
             className="w-64 bg-white dark:bg-[#0A0F1A] h-full border-r border-slate-200 dark:border-white/[0.08] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08]">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
-                <Radar className="w-5 h-5 text-[#0369A1] dark:text-sky-400" />
-                <span className="font-display text-lg font-bold text-slate-950 dark:text-white">
-                  DevDeal Radar
+                <Radar className="w-5 h-5 text-[#0369A1] dark:text-sky-400 shrink-0" />
+                <span className="font-display text-[13px] leading-[1.15] font-bold tracking-wider uppercase text-slate-950 dark:text-white">
+                  PEACE LOVE &amp;
+                  <span className="block text-[#0369A1] dark:text-sky-400">CLOUD CREDIT</span>
                 </span>
               </div>
               <button
@@ -488,8 +490,8 @@ export default function App() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="text-slate-400 dark:text-slate-500 whitespace-nowrap hidden sm:inline">
-                DevDeal Radar
+              <span className="text-slate-400 dark:text-slate-500 whitespace-nowrap hidden sm:inline tracking-wide text-xs font-medium">
+                PEACE LOVE &amp; CLOUD CREDIT
               </span>
               <span className="text-slate-300 dark:text-slate-600 hidden sm:inline" aria-hidden="true">
                 /

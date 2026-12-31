@@ -171,7 +171,7 @@ export function FavoritesView({
     if (exportableCalendarEvents.length === 0) return;
     const ics = buildIcsCalendar(
       exportableCalendarEvents,
-      'DevDeal Radar — Favoriter & Deadlines',
+      'PEACE LOVE & CLOUD CREDIT — Favoriter & Deadlines',
     );
     downloadIcsFile(ics, 'devdeal-favoriter-deadlines.ics');
   };
