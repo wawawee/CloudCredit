@@ -13,6 +13,7 @@ import type {
   DealRecord,
   EmailAlertDelivery,
   EmailAlertSettings,
+  UiMode,
   UserBookmarkRecord,
   UserClaimRecord,
   UserProfile,
@@ -30,6 +31,7 @@ import { AccountingExportSection } from './AccountingExportSection.tsx';
 import { EmailAlertsSection } from './EmailAlertsSection.tsx';
 
 interface PortfolioViewProps {
+  uiMode: UiMode;
   deals: DealRecord[];
   claims: UserClaimRecord[];
   bookmarks: UserBookmarkRecord[];
@@ -89,6 +91,7 @@ const SWEDISH_CHECKLIST = [
 ];
 
 export function PortfolioView({
+  uiMode,
   deals,
   claims,
   bookmarks,
@@ -550,58 +553,62 @@ export function PortfolioView({
         onAlertDeliveryLogged={onAlertDeliveryLogged}
       />
 
-      {/* 24-Month Credit Runway Planner */}
-      <RunwayPlannerSection
-        deals={deals}
-        favoriteDealIds={favoriteDealIds}
-        onSelectDeal={onSelectDeal}
-      />
+      {/* 24-Month Credit Runway Planner & 7-Day Checklist (Nerd mode only) */}
+      {uiMode === 'nerd' && (
+        <>
+          <RunwayPlannerSection
+            deals={deals}
+            favoriteDealIds={favoriteDealIds}
+            onSelectDeal={onSelectDeal}
+          />
 
-      {/* Swedish 7-Day Action Plan & Cost-Trap Checklist */}
-      <SpotlightCard className="p-5 sm:p-6 space-y-4">
-        <div>
-          <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
-            Svensk 7-dagars handlingsplan &amp; kostnadsskydd
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Bocka av stegen när du förbereder bolagspaket, undviker kortnekanden och sekvenserar dina molnkrediter.
-          </p>
-        </div>
+          {/* Swedish 7-Day Action Plan & Cost-Trap Checklist */}
+          <SpotlightCard className="p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
+                Svensk 7-dagars handlingsplan &amp; kostnadsskydd
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Bocka av stegen när du förbereder bolagspaket, undviker kortnekanden och sekvenserar dina molnkrediter.
+              </p>
+            </div>
 
-        <div className="divide-y divide-slate-100 dark:divide-white/[0.06] border-t border-slate-100 dark:border-white/[0.06]">
-          {SWEDISH_CHECKLIST.map((item) => {
-            const done = Boolean(checkedSteps[item.id]);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => toggleChecklist(item.id)}
-                className="w-full py-3.5 flex items-start gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors px-2 -mx-2 rounded-lg"
-              >
-                {done ? (
-                  <CheckSquare className="w-4 h-4 text-[#0369A1] dark:text-sky-400 mt-0.5 shrink-0" />
-                ) : (
-                  <Square className="w-4 h-4 text-slate-400 dark:text-slate-500 mt-0.5 shrink-0" />
-                )}
-                <div>
-                  <p
-                    className={`text-sm font-medium ${
-                      done
-                        ? 'line-through text-slate-400 dark:text-slate-500'
-                        : 'text-slate-900 dark:text-slate-100'
-                    }`}
+            <div className="divide-y divide-slate-100 dark:divide-white/[0.06] border-t border-slate-100 dark:border-white/[0.06]">
+              {SWEDISH_CHECKLIST.map((item) => {
+                const done = Boolean(checkedSteps[item.id]);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => toggleChecklist(item.id)}
+                    className="w-full py-3.5 flex items-start gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-white/[0.04] transition-colors px-2 -mx-2 rounded-lg"
                   >
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-                    {item.detail}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </SpotlightCard>
+                    {done ? (
+                      <CheckSquare className="w-4 h-4 text-[#0369A1] dark:text-sky-400 mt-0.5 shrink-0" />
+                    ) : (
+                      <Square className="w-4 h-4 text-slate-400 dark:text-slate-500 mt-0.5 shrink-0" />
+                    )}
+                    <div>
+                      <p
+                        className={`text-sm font-medium ${
+                          done
+                            ? 'line-through text-slate-400 dark:text-slate-500'
+                            : 'text-slate-900 dark:text-slate-100'
+                        }`}
+                      >
+                        {item.title}
+                      </p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </SpotlightCard>
+        </>
+      )}
     </div>
   );
 }

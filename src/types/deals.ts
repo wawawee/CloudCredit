@@ -8,6 +8,8 @@ export type CloudProvider =
   | 'oracle'
   | 'other';
 
+export type UiMode = 'normal' | 'nerd';
+
 export type DealCategory =
   | 'cloud_infra'
   | 'llm_api'

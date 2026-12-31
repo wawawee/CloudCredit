@@ -16,11 +16,15 @@ import type {
 import { authFetch } from '../lib/firebase.ts';
 import { MarkdownContent } from './MarkdownContent.tsx';
 import { SpotlightCard } from './SpotlightCard.tsx';
+import { ProjectExplorerView } from './ProjectExplorerView.tsx';
+
+const DEEP_RESEARCH_SUBMODE_KEY = 'grantr_deep_research_mode_v1';
 
 interface DeepResearchViewProps {
   profile: UserProfile;
   isSignedIn: boolean;
   savedReports: SavedResearchReport[];
+  initialProjectText?: string;
   onRequestSignIn: () => void;
   onReportSaved: (report: SavedResearchReport) => void;
   onImportFinding: (rawText: string, sourceHint: string) => void;
@@ -48,10 +52,20 @@ export function DeepResearchView({
   profile,
   isSignedIn,
   savedReports,
+  initialProjectText,
   onRequestSignIn,
   onReportSaved,
   onImportFinding,
 }: DeepResearchViewProps) {
+  const [subMode, setSubMode] = useState<'explorer' | 'autonomous'>(() => {
+    try {
+      return window.localStorage.getItem(DEEP_RESEARCH_SUBMODE_KEY) === 'autonomous'
+        ? 'autonomous'
+        : 'explorer';
+    } catch {
+      return 'explorer';
+    }
+  });
   const [topic, setTopic] = useState('');
   const [starting, setStarting] = useState(false);
   const [activeQuery, setActiveQuery] = useState('');
@@ -61,6 +75,15 @@ export function DeepResearchView({
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [viewingSaved, setViewingSaved] = useState<SavedResearchReport | null>(null);
+
+  const handleSelectSubMode = (next: 'explorer' | 'autonomous') => {
+    setSubMode(next);
+    try {
+      window.localStorage.setItem(DEEP_RESEARCH_SUBMODE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const pollTimerRef = useRef<number | null>(null);
 
@@ -178,15 +201,60 @@ export function DeepResearchView({
   const isRunning = statusData?.status === 'in_progress';
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
-          Autonom djupanalys av deals &amp; program
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-          Kör Gemini Deep Research-agenten i bakgrunden för att självständigt söka webben, jämföra villkor och sammanställa källbelagda rapporter för ditt DevOps-team.
-        </p>
+    <div className="space-y-4">
+      {/* Compact mode switcher inside existing Djupanalys section */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
+            {subMode === 'explorer'
+              ? 'Projektutforskaren'
+              : 'Autonom djupanalys av deals & program'}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 max-w-2xl">
+            {subMode === 'explorer'
+              ? 'Interaktiv forskningskarta som utmanar din projektidé och hittar billigare spår — fungerar utan vald utlysning.'
+              : 'Kör Gemini Deep Research-agenten i bakgrunden för att självständigt söka webben, jämföra villkor och sammanställa källbelagda rapporter.'}
+          </p>
+        </div>
+
+        <div
+          className="inline-flex items-center p-1 rounded-xl border border-slate-200 dark:border-white/[0.1] bg-slate-100/90 dark:bg-[#0B101B] shrink-0"
+          role="tablist"
+          aria-label="Välj läge i Djupanalys"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subMode === 'explorer'}
+            onClick={() => handleSelectSubMode('explorer')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+              subMode === 'explorer'
+                ? 'bg-white dark:bg-sky-500/20 text-[#0369A1] dark:text-sky-200 font-semibold shadow-xs border border-sky-200/70 dark:border-sky-400/30'
+                : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100'
+            }`}
+          >
+            Projektutforskaren
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subMode === 'autonomous'}
+            onClick={() => handleSelectSubMode('autonomous')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+              subMode === 'autonomous'
+                ? 'bg-white dark:bg-sky-500/20 text-[#0369A1] dark:text-sky-200 font-semibold shadow-xs border border-sky-200/70 dark:border-sky-400/30'
+                : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100'
+            }`}
+          >
+            Autonom djupanalys
+          </button>
+        </div>
       </div>
+
+      {subMode === 'explorer' ? (
+        <ProjectExplorerView initialProjectText={initialProjectText} />
+      ) : (
+        <div className="space-y-6">
 
       {/* Research Mission Input */}
       <SpotlightCard className="p-5 space-y-4">
@@ -510,6 +578,8 @@ export function DeepResearchView({
           </div>
         )}
       </SpotlightCard>
+        </div>
+      )}
     </div>
   );
 }

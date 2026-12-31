@@ -21,6 +21,7 @@ import {
   type DealRecord,
   type DealType,
   type SemanticMatchResult,
+  type UiMode,
   type UserBookmarkRecord,
   type UserClaimRecord,
   type UserProfile,
@@ -31,10 +32,12 @@ import {
   daysUntilDate,
   filterDeals,
   formatUsd,
+  isSafeHttpUrl,
 } from '../utils/dealLogic.ts';
 import { SpotlightCard } from './SpotlightCard.tsx';
 
 interface CatalogViewProps {
+  uiMode: UiMode;
   deals: DealRecord[];
   claims: UserClaimRecord[];
   bookmarks: UserBookmarkRecord[];
@@ -56,6 +59,7 @@ interface CatalogViewProps {
 }
 
 export function CatalogView({
+  uiMode,
   deals,
   claims,
   bookmarks,
@@ -144,6 +148,168 @@ export function CatalogView({
   const displayedRows: Array<{ deal: DealRecord; matchPercentage?: number }> = semanticResults
     ? semanticResults.map((m) => ({ deal: m.deal, matchPercentage: m.percentage }))
     : filteredDeals.map((d) => ({ deal: d }));
+
+  if (uiMode === 'normal') {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
+            Gratis molnkrediter &amp; välkomsterbjudanden
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Enkel översikt — välj moln eller sök efter en leverantör.
+          </p>
+        </div>
+
+        {/* Simple Search + Provider Filter Only */}
+        <div className="space-y-3">
+          <div className="relative max-w-xl">
+            <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                if (semanticResults && e.target.value === '') {
+                  onClearSemanticSearch();
+                }
+              }}
+              aria-label="Sök erbjudanden"
+              placeholder="Sök t.ex. AWS, Google Cloud, Cloudflare, AI..."
+              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-white/[0.1] bg-white dark:bg-[#0B101B] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0369A1] dark:focus:border-sky-400/60"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Välj moln">
+            <button
+              type="button"
+              onClick={() => setCloudProvider('all')}
+              aria-pressed={cloudProvider === 'all'}
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                cloudProvider === 'all'
+                  ? 'border-[#0369A1] dark:border-sky-400/50 bg-sky-50 dark:bg-sky-500/[0.15] text-[#0369A1] dark:text-sky-200'
+                  : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.03] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.07]'
+              }`}
+            >
+              Alla ({providerEligibleDeals.length})
+            </button>
+            {providerBreakdown.map((item) => {
+              const isSelected = cloudProvider === item.provider;
+              return (
+                <button
+                  key={item.provider}
+                  type="button"
+                  onClick={() => setCloudProvider(item.provider)}
+                  aria-pressed={isSelected}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                    isSelected
+                      ? 'border-[#0369A1] dark:border-sky-400/50 bg-sky-50 dark:bg-sky-500/[0.15] text-[#0369A1] dark:text-sky-200'
+                      : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.03] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.07]'
+                  }`}
+                >
+                  {item.label} ({item.count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Calm Minimal Card Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-busy="true">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="h-44 rounded-xl bg-slate-100 dark:bg-white/[0.05] animate-pulse" />
+            ))}
+          </div>
+        ) : displayedRows.length === 0 ? (
+          <SpotlightCard className="p-10 text-center space-y-3">
+            <p className="text-sm font-medium text-slate-900 dark:text-white">
+              Inga erbjudanden matchade din sökning.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchInput('');
+                setCloudProvider('all');
+              }}
+              className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-white/[0.05] text-slate-900 dark:text-white"
+            >
+              Visa alla erbjudanden
+            </button>
+          </SpotlightCard>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {displayedRows.map(({ deal }) => {
+              const isBookmarked = bookmarkedIds.has(deal.id);
+              const safeUrl = isSafeHttpUrl(deal.redemptionUrl) ? deal.redemptionUrl : null;
+              return (
+                <SpotlightCard
+                  key={deal.id}
+                  className="p-5 flex flex-col justify-between gap-4 hover:border-slate-300 dark:hover:border-white/[0.16] transition-colors"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium text-[#0369A1] dark:text-sky-400">
+                          {CLOUD_PROVIDER_LABELS[deal.cloudProvider]}
+                        </p>
+                        <h2 className="font-display text-base font-semibold text-slate-950 dark:text-white truncate mt-0.5">
+                          {deal.vendorName}
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onToggleBookmark(deal.id)}
+                        aria-pressed={isBookmarked}
+                        aria-label={isBookmarked ? `Ta bort ${deal.vendorName} som favorit` : `Spara ${deal.vendorName} som favorit`}
+                        title={isBookmarked ? 'Sparad favorit' : 'Spara som favorit'}
+                        className={`p-1.5 rounded-lg transition-colors shrink-0 ${
+                          isBookmarked
+                            ? 'text-[#0369A1] dark:text-sky-400 bg-sky-50 dark:bg-sky-500/15'
+                            : 'text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
+                      </button>
+                    </div>
+
+                    <p className="font-mono tabular-nums text-lg font-semibold text-slate-950 dark:text-white">
+                      {deal.valueDisplay}
+                    </p>
+
+                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                      {deal.conditionsSummary}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onSelectDeal(deal)}
+                      className="text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-[#0369A1] dark:hover:text-sky-300 transition-colors"
+                    >
+                      Läs mer
+                    </button>
+                    {safeUrl && (
+                      <a
+                        href={safeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0369A1] dark:text-sky-400 hover:underline"
+                      >
+                        Öppna
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </SpotlightCard>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

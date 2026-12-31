@@ -19,6 +19,7 @@ import {
   DEAL_TYPE_LABELS,
   type CloudProvider,
   type DealRecord,
+  type UiMode,
   type UserBookmarkRecord,
 } from '../types/deals.ts';
 import { buildFavoriteComparisons, formatUsd } from '../utils/dealLogic.ts';
@@ -30,6 +31,7 @@ import {
 import { SpotlightCard } from './SpotlightCard.tsx';
 
 interface FavoritesViewProps {
+  uiMode: UiMode;
   deals: DealRecord[];
   bookmarks: UserBookmarkRecord[];
   isSignedIn: boolean;
@@ -45,6 +47,7 @@ interface FavoritesViewProps {
 }
 
 export function FavoritesView({
+  uiMode,
   deals,
   bookmarks,
   isSignedIn,
@@ -182,14 +185,16 @@ export function FavoritesView({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
-            Mina Favoriter &amp; Jämförelse
+            {uiMode === 'normal' ? 'Mina Favoriter' : 'Mina Favoriter & Jämförelse'}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-            Samla utvalda välkomsterbjudanden, jämför villkor sida vid sida mellan molnleverantörer och bevaka egna utgångsdatum.
+            {uiMode === 'normal'
+              ? 'Dina sparade molnkrediter och välkomsterbjudanden på ett ställe.'
+              : 'Samla utvalda välkomsterbjudanden, jämför villkor sida vid sida mellan molnleverantörer och bevaka egna utgångsdatum.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          {exportableCalendarEvents.length > 0 && (
+          {uiMode === 'nerd' && exportableCalendarEvents.length > 0 && (
             <button
               type="button"
               onClick={handleExportAllFavoritesIcs}
@@ -212,7 +217,8 @@ export function FavoritesView({
         </div>
       </div>
 
-      {/* 4-column Aceternity Spotlight KPI strip */}
+      {/* 4-column Aceternity Spotlight KPI strip (Nerd mode only) */}
+      {uiMode === 'nerd' && (
       <SpotlightCard className="overflow-hidden">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 dark:bg-white/[0.08]">
           <div className="bg-white dark:bg-[#0C111C] p-4 sm:p-5">
@@ -261,6 +267,7 @@ export function FavoritesView({
           </div>
         </div>
       </SpotlightCard>
+      )}
 
       {allComparisons.length === 0 ? (
         <SpotlightCard className="p-10 text-center space-y-3">

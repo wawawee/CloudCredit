@@ -4,6 +4,7 @@ import {
   Bookmark,
   BookmarkCheck,
   Compass,
+  Feather,
   LogIn,
   LogOut,
   Menu,
@@ -13,6 +14,7 @@ import {
   Radar,
   SearchCode,
   Sun,
+  Terminal,
   X,
 } from 'lucide-react';
 import { auth, authFetch, logOut, signInWithGoogle } from './lib/firebase.ts';
@@ -23,6 +25,7 @@ import type {
   EmailAlertSettings,
   SavedResearchReport,
   SemanticMatchResult,
+  UiMode,
   UserBookmarkRecord,
   UserClaimRecord,
   UserProfile,
@@ -36,8 +39,95 @@ import { PortfolioView } from './components/PortfolioView.tsx';
 import { DeepResearchView } from './components/DeepResearchView.tsx';
 import { AdvisorView } from './components/AdvisorView.tsx';
 import { AudioTranscribeView } from './components/AudioTranscribeView.tsx';
+import { OpportunityCatalogView } from './components/OpportunityCatalogView.tsx';
+import { OpportunityInspectorDrawer } from './components/OpportunityInspectorDrawer.tsx';
+import { OpportunityFavoritesPanel } from './components/OpportunityFavoritesPanel.tsx';
+import { DEMO_GRANTS, DEMO_PROCUREMENTS } from './data/demoOpportunities.ts';
+import type {
+  CatalogTrack,
+  DemoBookmarkRecord,
+  GrantEvaluation,
+  GrantFilterState,
+  ProcurementFilterState,
+  ProcurementRecord,
+} from './types/opportunities.ts';
+import {
+  DEFAULT_GRANT_FILTERS,
+  DEFAULT_PROCUREMENT_FILTERS,
+  evaluateGrant,
+} from './utils/opportunityLogic.ts';
 
 type NavTab = 'catalog' | 'favorites' | 'portfolio' | 'research' | 'advisor' | 'audio';
+
+const GRANTR_CATALOG_STATE_KEY = 'grantr_catalog_state_v1';
+const GRANTR_DEMO_BOOKMARKS_KEY = 'grantr_demo_bookmarks_v1';
+const GRANTR_SCROLL_KEY = 'grantr_scroll_y_v1';
+
+interface PersistedCatalogState {
+  track: CatalogTrack;
+  grantFilters: GrantFilterState;
+  procurementFilters: ProcurementFilterState;
+}
+
+function loadPersistedCatalogState(): PersistedCatalogState {
+  try {
+    const raw = window.localStorage.getItem(GRANTR_CATALOG_STATE_KEY);
+    if (!raw) {
+      return {
+        track: 'utlysningar',
+        grantFilters: DEFAULT_GRANT_FILTERS,
+        procurementFilters: DEFAULT_PROCUREMENT_FILTERS,
+      };
+    }
+    const parsed = JSON.parse(raw);
+    const track: CatalogTrack =
+      parsed.track === 'molnkrediter' ||
+      parsed.track === 'utlysningar' ||
+      parsed.track === 'upphandlingar'
+        ? parsed.track
+        : 'utlysningar';
+    return {
+      track,
+      grantFilters: { ...DEFAULT_GRANT_FILTERS, ...(parsed.grantFilters ?? {}) },
+      procurementFilters: {
+        ...DEFAULT_PROCUREMENT_FILTERS,
+        ...(parsed.procurementFilters ?? {}),
+      },
+    };
+  } catch {
+    return {
+      track: 'utlysningar',
+      grantFilters: DEFAULT_GRANT_FILTERS,
+      procurementFilters: DEFAULT_PROCUREMENT_FILTERS,
+    };
+  }
+}
+
+function loadDemoBookmarks(): DemoBookmarkRecord[] {
+  try {
+    const raw = window.localStorage.getItem(GRANTR_DEMO_BOOKMARKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is DemoBookmarkRecord =>
+        typeof item === 'object' &&
+        item !== null &&
+        typeof item.id === 'string' &&
+        (item.type === 'grant' || item.type === 'procurement'),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveDemoBookmarks(items: DemoBookmarkRecord[]): void {
+  try {
+    window.localStorage.setItem(GRANTR_DEMO_BOOKMARKS_KEY, JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 const BOOKMARKS_STORAGE_KEY = 'devdeal_radar_bookmarks_v1';
 
@@ -86,10 +176,44 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; breadcrumb: string; icon: ty
 ];
 
 const THEME_STORAGE_KEY = 'devdeal_radar_theme';
+const UI_MODE_STORAGE_KEY = 'plcc_ui_mode_v1';
+const ACTIVE_TAB_SESSION_KEY = 'grantr_active_tab_v1';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<NavTab>('catalog');
+  const [activeTab, setActiveTab] = useState<NavTab>(() => {
+    try {
+      const saved = window.sessionStorage.getItem(ACTIVE_TAB_SESSION_KEY) as NavTab | null;
+      if (
+        saved === 'catalog' ||
+        saved === 'favorites' ||
+        saved === 'portfolio' ||
+        saved === 'research' ||
+        saved === 'advisor' ||
+        saved === 'audio'
+      ) {
+        return saved;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 'catalog';
+  });
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(ACTIVE_TAB_SESSION_KEY, activeTab);
+    } catch {
+      // ignore storage errors
+    }
+  }, [activeTab]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [uiMode, setUiMode] = useState<UiMode>(() => {
+    try {
+      return window.localStorage.getItem(UI_MODE_STORAGE_KEY) === 'normal' ? 'normal' : 'nerd';
+    } catch {
+      return 'nerd';
+    }
+  });
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
       return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
@@ -112,6 +236,17 @@ export default function App() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(UI_MODE_STORAGE_KEY, uiMode);
+    } catch {
+      // ignore storage quota errors
+    }
+    if (uiMode === 'normal' && (activeTab === 'research' || activeTab === 'advisor' || activeTab === 'audio')) {
+      setActiveTab('catalog');
+    }
+  }, [uiMode, activeTab]);
+
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
@@ -133,8 +268,71 @@ export default function App() {
   const [alertSettings, setAlertSettings] = useState<EmailAlertSettings | null>(null);
   const [alertDeliveries, setAlertDeliveries] = useState<EmailAlertDelivery[]>([]);
 
+  // Persisted GRANTR catalog track (default: Utlysningar), filters & local demo bookmarks
+  const [persistedInit] = useState<PersistedCatalogState>(() => loadPersistedCatalogState());
+  const [catalogTrack, setCatalogTrack] = useState<CatalogTrack>(persistedInit.track);
+  const [favoritesTrack, setFavoritesTrack] = useState<CatalogTrack>(persistedInit.track);
+  const [grantFilters, setGrantFilters] = useState<GrantFilterState>(persistedInit.grantFilters);
+  const [procurementFilters, setProcurementFilters] = useState<ProcurementFilterState>(
+    persistedInit.procurementFilters,
+  );
+  const [demoBookmarks, setDemoBookmarks] = useState<DemoBookmarkRecord[]>(() =>
+    loadDemoBookmarks(),
+  );
+
+  // Persist catalog track & filters in localStorage across reloads
+  useEffect(() => {
+    try {
+      const payload: PersistedCatalogState = {
+        track: catalogTrack,
+        grantFilters,
+        procurementFilters,
+      };
+      window.localStorage.setItem(GRANTR_CATALOG_STATE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [catalogTrack, grantFilters, procurementFilters]);
+
+  // Preserve & restore scroll position across reloads
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem(GRANTR_SCROLL_KEY);
+      if (saved) {
+        const y = Number(saved);
+        if (Number.isFinite(y) && y > 0) {
+          window.requestAnimationFrame(() => window.scrollTo(0, y));
+        }
+      }
+    } catch {
+      // ignore
+    }
+    const handleScroll = () => {
+      try {
+        window.sessionStorage.setItem(GRANTR_SCROLL_KEY, String(Math.round(window.scrollY)));
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleToggleDemoBookmark = useCallback((id: string, type: 'grant' | 'procurement') => {
+    setDemoBookmarks((prev) => {
+      const exists = prev.some((b) => b.id === id && b.type === type);
+      const next = exists
+        ? prev.filter((b) => !(b.id === id && b.type === type))
+        : [{ id, type, createdAt: new Date().toISOString(), notes: null }, ...prev];
+      saveDemoBookmarks(next);
+      return next;
+    });
+  }, []);
+
   // Inspector & modals
   const [selectedDeal, setSelectedDeal] = useState<DealRecord | null>(null);
+  const [selectedGrantEval, setSelectedGrantEval] = useState<GrantEvaluation | null>(null);
+  const [selectedProcurement, setSelectedProcurement] = useState<ProcurementRecord | null>(null);
   const [addDealOpen, setAddDealOpen] = useState(false);
   const [addDealInitialText, setAddDealInitialText] = useState('');
   const [addDealSourceLabel, setAddDealSourceLabel] = useState('Manuell inmatning');
@@ -380,18 +578,30 @@ export default function App() {
     );
   }, []);
 
-  const currentNav = NAV_ITEMS.find((n) => n.id === activeTab) ?? NAV_ITEMS[0];
+  const visibleNavItems =
+    uiMode === 'normal'
+      ? NAV_ITEMS.filter(
+          (item) => item.id === 'catalog' || item.id === 'favorites' || item.id === 'portfolio',
+        )
+      : NAV_ITEMS;
+
+  const currentNav = visibleNavItems.find((n) => n.id === activeTab) ?? visibleNavItems[0];
 
   const renderSidebarLinks = (onAfterClick?: () => void) => (
     <nav className="flex-1 px-3 py-4 space-y-1" aria-label="Huvudmeny">
-      {NAV_ITEMS.map((item) => {
+      {visibleNavItems.map((item) => {
         const Icon = item.icon;
         const isActive = activeTab === item.id;
+        const displayLabel =
+          uiMode === 'normal' && item.id === 'catalog' ? 'Erbjudanden' : item.label;
         return (
           <button
             key={item.id}
             type="button"
             onClick={() => {
+              if (item.id === 'favorites') {
+                setFavoritesTrack(catalogTrack);
+              }
               setActiveTab(item.id);
               onAfterClick?.();
             }}
@@ -403,10 +613,10 @@ export default function App() {
             }`}
           >
             <Icon className="w-4 h-4 shrink-0" />
-            <span className="flex-1 text-left">{item.label}</span>
-            {item.id === 'favorites' && bookmarks.length > 0 && (
+            <span className="flex-1 text-left">{displayLabel}</span>
+            {item.id === 'favorites' && bookmarks.length + demoBookmarks.length > 0 && (
               <span className="font-mono tabular-nums text-xs text-slate-500 dark:text-sky-300/80">
-                {bookmarks.length}
+                {bookmarks.length + demoBookmarks.length}
               </span>
             )}
           </button>
@@ -430,23 +640,27 @@ export default function App() {
         {renderSidebarLinks()}
 
         <div className="p-4 border-t border-slate-200 dark:border-white/[0.08] text-xs text-slate-500 dark:text-slate-400 space-y-3">
-          <div className="space-y-1">
-            <p className="font-medium text-slate-700 dark:text-slate-200">Aktiv profil</p>
-            <p>
-              {profile.entityType === 'swedish_ab'
-                ? 'Svenskt AB'
-                : profile.entityType === 'student'
-                  ? 'Student'
-                  : 'Soloutvecklare'}{' '}
-              ·{' '}
-              {profile.fundingStage === 'bootstrapped'
-                ? 'Utan VC'
-                : profile.fundingStage === 'pre_seed'
-                  ? 'Pre-seed'
-                  : 'Inkl. VC'}
-            </p>
-          </div>
-          <div className="pt-2.5 border-t border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between">
+          {uiMode === 'nerd' && (
+            <div className="space-y-1">
+              <p className="font-medium text-slate-700 dark:text-slate-200">Aktiv profil</p>
+              <p>
+                {profile.entityType === 'swedish_ab'
+                  ? 'Svenskt AB'
+                  : profile.entityType === 'student'
+                    ? 'Student'
+                    : 'Soloutvecklare'}{' '}
+                ·{' '}
+                {profile.fundingStage === 'bootstrapped'
+                  ? 'Utan VC'
+                  : profile.fundingStage === 'pre_seed'
+                    ? 'Pre-seed'
+                    : 'Inkl. VC'}
+              </p>
+            </div>
+          )}
+          <div
+            className={`${uiMode === 'nerd' ? 'pt-2.5 border-t border-slate-200/80 dark:border-white/[0.06]' : ''} flex items-center justify-between`}
+          >
             <span className="font-display text-[11px] font-semibold tracking-wider uppercase text-slate-400 dark:text-slate-500">
               Jinderman Labs
             </span>
@@ -515,12 +729,54 @@ export default function App() {
                 /
               </span>
               <span className="font-semibold text-slate-950 dark:text-white truncate">
-                {currentNav.breadcrumb}
+                {activeTab === 'catalog'
+                  ? catalogTrack === 'utlysningar'
+                    ? 'Utlysningar'
+                    : catalogTrack === 'upphandlingar'
+                      ? 'Upphandlingar'
+                      : 'Molnkrediter'
+                  : currentNav.breadcrumb}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Normal / Nerd Mode Switcher */}
+            <div
+              className="inline-flex items-center p-0.5 rounded-lg border border-slate-300 dark:border-white/[0.12] bg-slate-100/90 dark:bg-white/[0.04]"
+              role="group"
+              aria-label="Visningsläge Normal eller Nerd"
+            >
+              <button
+                type="button"
+                onClick={() => setUiMode('normal')}
+                aria-pressed={uiMode === 'normal'}
+                title="Enkel vy med bara det viktigaste"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  uiMode === 'normal'
+                    ? 'bg-white dark:bg-sky-500/20 text-[#0369A1] dark:text-sky-200 font-semibold shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                <Feather className="w-3.5 h-3.5 shrink-0" />
+                <span>Normal</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setUiMode('nerd')}
+                aria-pressed={uiMode === 'nerd'}
+                title="Full vy med alla filter, AI-verktyg och tidslinje"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  uiMode === 'nerd'
+                    ? 'bg-white dark:bg-sky-500/20 text-[#0369A1] dark:text-sky-200 font-semibold shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                <Terminal className="w-3.5 h-3.5 shrink-0" />
+                <span>Nerd</span>
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -585,55 +841,218 @@ export default function App() {
         {/* Active Workspace Viewport */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1360px] w-full mx-auto">
           {activeTab === 'catalog' && (
-            <CatalogView
-              deals={deals}
-              claims={claims}
-              bookmarks={bookmarks}
-              onToggleBookmark={handleToggleBookmark}
-              onNavigateToFavorites={() => setActiveTab('favorites')}
-              loading={dealsLoading}
-              error={dealsError}
-              profile={profile}
-              onProfileChange={handleProfileChange}
-              onSelectDeal={(deal) => setSelectedDeal(deal)}
-              onOpenAddDeal={() => {
-                setAddDealInitialText('');
-                setAddDealSourceLabel('Manuell inmatning');
-                setAddDealOpen(true);
-              }}
-              onNavigateToVoice={() => setActiveTab('audio')}
-              semanticResults={semanticResults}
-              semanticQueryLabel={semanticQueryLabel}
-              onRunSemanticSearch={handleRunSemanticSearch}
-              onClearSemanticSearch={() => {
-                setSemanticResults(null);
-                setSemanticQueryLabel('');
-                setSemanticError(null);
-              }}
-              semanticLoading={semanticLoading}
-              semanticError={semanticError}
-            />
+            <div className="space-y-5">
+              {/* Compact track switcher directly above the catalog */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div
+                  className="inline-flex items-center p-1 rounded-xl border border-slate-200 dark:border-white/[0.1] bg-slate-100/90 dark:bg-[#0B101B]"
+                  role="tablist"
+                  aria-label="Välj katalogspår"
+                >
+                  {(
+                    [
+                      { id: 'molnkrediter', label: 'Molnkrediter' },
+                      { id: 'utlysningar', label: 'Utlysningar' },
+                      { id: 'upphandlingar', label: 'Upphandlingar' },
+                    ] as const
+                  ).map((tab) => {
+                    const active = catalogTrack === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setCatalogTrack(tab.id)}
+                        className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                          active
+                            ? 'bg-white dark:bg-sky-500/20 text-[#0369A1] dark:text-sky-200 font-semibold shadow-xs border border-sky-200/70 dark:border-sky-400/30'
+                            : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {catalogTrack === 'molnkrediter' ? (
+                <CatalogView
+                  uiMode={uiMode}
+                  deals={deals}
+                  claims={claims}
+                  bookmarks={bookmarks}
+                  onToggleBookmark={handleToggleBookmark}
+                  onNavigateToFavorites={() => {
+                    setFavoritesTrack('molnkrediter');
+                    setActiveTab('favorites');
+                  }}
+                  loading={dealsLoading}
+                  error={dealsError}
+                  profile={profile}
+                  onProfileChange={handleProfileChange}
+                  onSelectDeal={(deal) => setSelectedDeal(deal)}
+                  onOpenAddDeal={() => {
+                    setAddDealInitialText('');
+                    setAddDealSourceLabel('Manuell inmatning');
+                    setAddDealOpen(true);
+                  }}
+                  onNavigateToVoice={() => setActiveTab('audio')}
+                  semanticResults={semanticResults}
+                  semanticQueryLabel={semanticQueryLabel}
+                  onRunSemanticSearch={handleRunSemanticSearch}
+                  onClearSemanticSearch={() => {
+                    setSemanticResults(null);
+                    setSemanticQueryLabel('');
+                    setSemanticError(null);
+                  }}
+                  semanticLoading={semanticLoading}
+                  semanticError={semanticError}
+                />
+              ) : (
+                <OpportunityCatalogView
+                  mode={catalogTrack}
+                  uiMode={uiMode}
+                  grants={DEMO_GRANTS}
+                  procurements={DEMO_PROCUREMENTS}
+                  grantFilters={grantFilters}
+                  onGrantFiltersChange={setGrantFilters}
+                  procurementFilters={procurementFilters}
+                  onProcurementFiltersChange={setProcurementFilters}
+                  demoBookmarks={demoBookmarks}
+                  onToggleDemoBookmark={handleToggleDemoBookmark}
+                  onSelectGrant={(evaluation) => {
+                    setSelectedProcurement(null);
+                    setSelectedGrantEval(evaluation);
+                  }}
+                  onSelectProcurement={(proc) => {
+                    setSelectedGrantEval(null);
+                    setSelectedProcurement(proc);
+                  }}
+                  onNavigateToFavorites={(track) => {
+                    setFavoritesTrack(track);
+                    setActiveTab('favorites');
+                  }}
+                />
+              )}
+            </div>
           )}
 
           {activeTab === 'favorites' && (
-            <FavoritesView
-              deals={deals}
-              bookmarks={bookmarks}
-              isSignedIn={Boolean(user)}
-              onRequestSignIn={() => void handleSignIn()}
-              onUpdateBookmark={handleUpdateBookmark}
-              onRemoveBookmark={handleToggleBookmark}
-              onSelectDeal={(deal) => setSelectedDeal(deal)}
-              onClaimDeal={(deal) => {
-                setPreselectedClaimDeal(deal);
-                setActiveTab('portfolio');
-              }}
-              onBrowseCatalog={() => setActiveTab('catalog')}
-            />
+            <div className="space-y-5">
+              {/* Compact track switcher for Favorites & side-by-side comparison */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div
+                  className="inline-flex items-center p-1 rounded-xl border border-slate-200 dark:border-white/[0.1] bg-slate-100/90 dark:bg-[#0B101B]"
+                  role="tablist"
+                  aria-label="Välj favorittyp"
+                >
+                  {(
+                    [
+                      {
+                        id: 'molnkrediter' as const,
+                        label: 'Molnkrediter',
+                        count: bookmarks.length,
+                      },
+                      {
+                        id: 'utlysningar' as const,
+                        label: 'Utlysningar',
+                        count: demoBookmarks.filter((b) => b.type === 'grant').length,
+                      },
+                      {
+                        id: 'upphandlingar' as const,
+                        label: 'Upphandlingar',
+                        count: demoBookmarks.filter((b) => b.type === 'procurement').length,
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const active = favoritesTrack === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setFavoritesTrack(tab.id)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                          active
+                            ? 'bg-white dark:bg-sky-500/20 text-[#0369A1] dark:text-sky-200 font-semibold shadow-xs border border-sky-200/70 dark:border-sky-400/30'
+                            : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100'
+                        }`}
+                      >
+                        <span>{tab.label}</span>
+                        <span className="font-mono tabular-nums text-[11px] opacity-75">
+                          {tab.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {favoritesTrack === 'molnkrediter' ? (
+                <FavoritesView
+                  uiMode={uiMode}
+                  deals={deals}
+                  bookmarks={bookmarks}
+                  isSignedIn={Boolean(user)}
+                  onRequestSignIn={() => void handleSignIn()}
+                  onUpdateBookmark={handleUpdateBookmark}
+                  onRemoveBookmark={handleToggleBookmark}
+                  onSelectDeal={(deal) => setSelectedDeal(deal)}
+                  onClaimDeal={(deal) => {
+                    setPreselectedClaimDeal(deal);
+                    setActiveTab('portfolio');
+                  }}
+                  onBrowseCatalog={() => {
+                    setCatalogTrack('molnkrediter');
+                    setActiveTab('catalog');
+                  }}
+                />
+              ) : (
+                <div className="space-y-4">
+                  <div>
+                    <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
+                      {favoritesTrack === 'utlysningar'
+                        ? 'Sparade utlysningar & jämförelse'
+                        : 'Sparade upphandlingar & jämförelse'}
+                    </h1>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                      Jämför två sparade{' '}
+                      {favoritesTrack === 'utlysningar' ? 'utlysningar' : 'upphandlingar'} sida vid sida. Demofavoriter sparas lokalt i webbläsaren.
+                    </p>
+                  </div>
+                  <OpportunityFavoritesPanel
+                    mode={favoritesTrack}
+                    grants={DEMO_GRANTS.filter((g) =>
+                      demoBookmarks.some((b) => b.type === 'grant' && b.id === g.id),
+                    )}
+                    procurements={DEMO_PROCUREMENTS.filter((p) =>
+                      demoBookmarks.some((b) => b.type === 'procurement' && b.id === p.id),
+                    )}
+                    onRemoveBookmark={handleToggleDemoBookmark}
+                    onSelectGrant={(grant) => {
+                      setSelectedProcurement(null);
+                      setSelectedGrantEval(evaluateGrant(grant, grantFilters));
+                    }}
+                    onSelectProcurement={(proc) => {
+                      setSelectedGrantEval(null);
+                      setSelectedProcurement(proc);
+                    }}
+                    onBrowseTrack={(track) => {
+                      setCatalogTrack(track);
+                      setActiveTab('catalog');
+                    }}
+                  />
+                </div>
+              )}
+            </div>
           )}
 
           {activeTab === 'portfolio' && (
             <PortfolioView
+              uiMode={uiMode}
               deals={deals}
               claims={claims}
               bookmarks={bookmarks}
@@ -663,6 +1082,7 @@ export default function App() {
               profile={profile}
               isSignedIn={Boolean(user)}
               savedReports={savedReports}
+              initialProjectText={grantFilters.query}
               onRequestSignIn={() => void handleSignIn()}
               onReportSaved={(report) => setSavedReports((prev) => [report, ...prev])}
               onImportFinding={handleOpenImportModal}
@@ -701,6 +1121,7 @@ export default function App() {
 
       {/* Deal Detail Inspector Drawer */}
       <DealInspectorDrawer
+        uiMode={uiMode}
         deal={selectedDeal}
         isBookmarked={Boolean(selectedDeal && bookmarks.some((b) => b.dealId === selectedDeal.id))}
         onToggleBookmark={handleToggleBookmark}
@@ -711,6 +1132,28 @@ export default function App() {
           setActiveTab('portfolio');
         }}
         onDealVerified={handleDealVerified}
+      />
+
+      {/* Utlysningar & Upphandlingar Inspector Drawer */}
+      <OpportunityInspectorDrawer
+        uiMode={uiMode}
+        grantEvaluation={selectedGrantEval}
+        procurement={selectedProcurement}
+        isBookmarked={Boolean(
+          (selectedGrantEval &&
+            demoBookmarks.some(
+              (b) => b.type === 'grant' && b.id === selectedGrantEval.grant.id,
+            )) ||
+            (selectedProcurement &&
+              demoBookmarks.some(
+                (b) => b.type === 'procurement' && b.id === selectedProcurement.id,
+              )),
+        )}
+        onToggleBookmark={handleToggleDemoBookmark}
+        onClose={() => {
+          setSelectedGrantEval(null);
+          setSelectedProcurement(null);
+        }}
       />
 
       {/* Add / Extract Deal Modal */}
