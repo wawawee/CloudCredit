@@ -175,6 +175,25 @@ export interface ExaSearchResult {
   highlights: string[];
 }
 
+export interface EmailAlertSettings {
+  enabled: boolean;
+  recipientEmail: string;
+  thresholdDays: number[];
+  includeActiveCredits: boolean;
+  includeFavoriteDeadlines: boolean;
+  includeCatalogDeadlines: boolean;
+  lastSentAt: string | null;
+}
+
+export interface EmailAlertDelivery {
+  id: number;
+  recipientEmail: string;
+  subject: string;
+  itemCount: number;
+  gmailMessageId: string | null;
+  sentAt: string;
+}
+
 export const CLOUD_PROVIDER_LABELS: Record<CloudProvider, string> = {
   aws: 'AWS',
   azure: 'Azure',

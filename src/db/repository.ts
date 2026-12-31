@@ -1,7 +1,18 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from './index.ts';
-import { chatMessages, deals, researchReports, userBookmarks, userClaims, users } from './schema.ts';
+import {
+  alertDeliveries,
+  alertSettings,
+  chatMessages,
+  deals,
+  researchReports,
+  userBookmarks,
+  userClaims,
+  users,
+} from './schema.ts';
 import { INITIAL_DEALS, type SeedDealInput } from './seedData.ts';
+import { buildBundledFallbackDeals } from '../utils/bundledDeals.ts';
+import { parseThresholdDaysCsv } from '../utils/emailAlerts.ts';
 import type {
   ChatMessageItem,
   ChatModelId,
@@ -10,6 +21,8 @@ import type {
   DealRecord,
   DealStatus,
   DealType,
+  EmailAlertDelivery,
+  EmailAlertSettings,
   EntityType,
   FundingStage,
   GroundedSource,
@@ -72,13 +85,17 @@ export async function ensureDealsSeeded(): Promise<void> {
       .onConflictDoNothing({ target: deals.slug });
 
     // Backfill cloudProvider on any previously seeded rows that defaulted to 'other'
-    for (const seed of INITIAL_DEALS) {
-      if (seed.cloudProvider !== 'other') {
-        await db
-          .update(deals)
-          .set({ cloudProvider: seed.cloudProvider })
-          .where(and(eq(deals.slug, seed.slug), eq(deals.cloudProvider, 'other')));
+    try {
+      for (const seed of INITIAL_DEALS) {
+        if (seed.cloudProvider !== 'other') {
+          await db
+            .update(deals)
+            .set({ cloudProvider: seed.cloudProvider })
+            .where(and(eq(deals.slug, seed.slug), eq(deals.cloudProvider, 'other')));
+        }
       }
+    } catch (backfillErr) {
+      console.warn('Optional cloudProvider backfill skipped:', backfillErr);
     }
     seededThisProcess = true;
   } catch (error) {
@@ -91,15 +108,20 @@ export async function listAllDeals(): Promise<DealRecord[]> {
   try {
     await ensureDealsSeeded();
     const rows = await db.select().from(deals).orderBy(desc(deals.id));
-    return rows.map(mapDealRow);
+    if (rows.length > 0) {
+      return rows.map(mapDealRow);
+    }
+    console.warn('Deals table returned 0 rows after seed attempt; serving bundled catalog.');
+    return buildBundledFallbackDeals();
   } catch (error) {
-    console.error('Database listAllDeals failed:', error);
-    throw new Error('Kunde inte hämta erbjudanden från databasen.', { cause: error });
+    console.error('Database listAllDeals failed; falling back to bundled catalog:', error);
+    return buildBundledFallbackDeals();
   }
 }
 
 export async function getDealById(dealId: number): Promise<DealRecord | null> {
   try {
+    await ensureDealsSeeded();
     const rows = await db.select().from(deals).where(eq(deals.id, dealId)).limit(1);
     return rows[0] ? mapDealRow(rows[0]) : null;
   } catch (error) {
@@ -547,5 +569,191 @@ export async function deleteUserBookmark(
   } catch (error) {
     console.error('Database deleteUserBookmark failed:', error);
     throw new Error('Kunde inte ta bort favoriten.', { cause: error });
+  }
+}
+
+export async function getUserAlertSettings(
+  uid: string,
+  email: string,
+): Promise<EmailAlertSettings> {
+  try {
+    const user = await getOrCreateUser(uid, email);
+    const rows = await db
+      .select()
+      .from(alertSettings)
+      .where(eq(alertSettings.userId, user.id))
+      .limit(1);
+
+    const row = rows[0];
+    if (!row) {
+      return {
+        enabled: true,
+        recipientEmail: email,
+        thresholdDays: [30, 14, 3],
+        includeActiveCredits: true,
+        includeFavoriteDeadlines: true,
+        includeCatalogDeadlines: false,
+        lastSentAt: null,
+      };
+    }
+
+    return {
+      enabled: row.enabled,
+      recipientEmail: row.recipientEmail,
+      thresholdDays: parseThresholdDaysCsv(row.thresholdDaysCsv),
+      includeActiveCredits: row.includeActiveCredits,
+      includeFavoriteDeadlines: row.includeFavoriteDeadlines,
+      includeCatalogDeadlines: row.includeCatalogDeadlines,
+      lastSentAt: row.lastSentAt ? row.lastSentAt.toISOString() : null,
+    };
+  } catch (error) {
+    console.error('Database getUserAlertSettings failed:', error);
+    throw new Error('Kunde inte hämta e-postinställningar.', { cause: error });
+  }
+}
+
+export async function upsertUserAlertSettings(
+  uid: string,
+  email: string,
+  payload: {
+    enabled: boolean;
+    recipientEmail: string;
+    thresholdDays: number[];
+    includeActiveCredits: boolean;
+    includeFavoriteDeadlines: boolean;
+    includeCatalogDeadlines: boolean;
+  },
+): Promise<EmailAlertSettings> {
+  try {
+    const user = await getOrCreateUser(uid, email);
+    const thresholdCsv = parseThresholdDaysCsv(payload.thresholdDays.join(',')).join(',');
+
+    const inserted = await db
+      .insert(alertSettings)
+      .values({
+        userId: user.id,
+        enabled: payload.enabled,
+        recipientEmail: payload.recipientEmail,
+        thresholdDaysCsv: thresholdCsv,
+        includeActiveCredits: payload.includeActiveCredits,
+        includeFavoriteDeadlines: payload.includeFavoriteDeadlines,
+        includeCatalogDeadlines: payload.includeCatalogDeadlines,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: alertSettings.userId,
+        set: {
+          enabled: payload.enabled,
+          recipientEmail: payload.recipientEmail,
+          thresholdDaysCsv: thresholdCsv,
+          includeActiveCredits: payload.includeActiveCredits,
+          includeFavoriteDeadlines: payload.includeFavoriteDeadlines,
+          includeCatalogDeadlines: payload.includeCatalogDeadlines,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+
+    const row = inserted[0];
+    return {
+      enabled: row.enabled,
+      recipientEmail: row.recipientEmail,
+      thresholdDays: parseThresholdDaysCsv(row.thresholdDaysCsv),
+      includeActiveCredits: row.includeActiveCredits,
+      includeFavoriteDeadlines: row.includeFavoriteDeadlines,
+      includeCatalogDeadlines: row.includeCatalogDeadlines,
+      lastSentAt: row.lastSentAt ? row.lastSentAt.toISOString() : null,
+    };
+  } catch (error) {
+    console.error('Database upsertUserAlertSettings failed:', error);
+    throw new Error('Kunde inte spara e-postinställningar.', { cause: error });
+  }
+}
+
+export async function listUserAlertDeliveries(
+  uid: string,
+  email: string,
+): Promise<EmailAlertDelivery[]> {
+  try {
+    const user = await getOrCreateUser(uid, email);
+    const rows = await db
+      .select()
+      .from(alertDeliveries)
+      .where(eq(alertDeliveries.userId, user.id))
+      .orderBy(desc(alertDeliveries.sentAt))
+      .limit(10);
+
+    return rows.map((r) => ({
+      id: r.id,
+      recipientEmail: r.recipientEmail,
+      subject: r.subject,
+      itemCount: r.itemCount,
+      gmailMessageId: r.gmailMessageId,
+      sentAt: r.sentAt.toISOString(),
+    }));
+  } catch (error) {
+    console.error('Database listUserAlertDeliveries failed:', error);
+    throw new Error('Kunde inte hämta utskickshistorik.', { cause: error });
+  }
+}
+
+export async function recordAlertDelivery(
+  uid: string,
+  email: string,
+  payload: {
+    recipientEmail: string;
+    subject: string;
+    itemCount: number;
+    gmailMessageId: string | null;
+  },
+): Promise<EmailAlertDelivery> {
+  try {
+    const user = await getOrCreateUser(uid, email);
+    const now = new Date();
+    const inserted = await db
+      .insert(alertDeliveries)
+      .values({
+        userId: user.id,
+        recipientEmail: payload.recipientEmail,
+        subject: payload.subject,
+        itemCount: payload.itemCount,
+        gmailMessageId: payload.gmailMessageId,
+        sentAt: now,
+      })
+      .returning();
+
+    await db
+      .insert(alertSettings)
+      .values({
+        userId: user.id,
+        enabled: true,
+        recipientEmail: payload.recipientEmail,
+        thresholdDaysCsv: '30,14,3',
+        includeActiveCredits: true,
+        includeFavoriteDeadlines: true,
+        includeCatalogDeadlines: false,
+        lastSentAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: alertSettings.userId,
+        set: {
+          lastSentAt: now,
+          updatedAt: now,
+        },
+      });
+
+    const row = inserted[0];
+    return {
+      id: row.id,
+      recipientEmail: row.recipientEmail,
+      subject: row.subject,
+      itemCount: row.itemCount,
+      gmailMessageId: row.gmailMessageId,
+      sentAt: row.sentAt.toISOString(),
+    };
+  } catch (error) {
+    console.error('Database recordAlertDelivery failed:', error);
+    throw new Error('Kunde inte logga e-postutskicket.', { cause: error });
   }
 }

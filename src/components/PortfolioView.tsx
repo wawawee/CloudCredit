@@ -9,7 +9,14 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
-import type { DealRecord, UserClaimRecord } from '../types/deals.ts';
+import type {
+  DealRecord,
+  EmailAlertDelivery,
+  EmailAlertSettings,
+  UserBookmarkRecord,
+  UserClaimRecord,
+  UserProfile,
+} from '../types/deals.ts';
 import { daysUntilDate, formatUsd } from '../utils/dealLogic.ts';
 import {
   buildClaimCalendarEvent,
@@ -19,17 +26,26 @@ import {
 import { authFetch } from '../lib/firebase.ts';
 import { SpotlightCard } from './SpotlightCard.tsx';
 import { RunwayPlannerSection } from './RunwayPlannerSection.tsx';
+import { AccountingExportSection } from './AccountingExportSection.tsx';
+import { EmailAlertsSection } from './EmailAlertsSection.tsx';
 
 interface PortfolioViewProps {
   deals: DealRecord[];
   claims: UserClaimRecord[];
+  bookmarks: UserBookmarkRecord[];
+  profile: UserProfile;
   favoriteDealIds: number[];
   isSignedIn: boolean;
+  userEmail: string | null;
+  alertSettings: EmailAlertSettings | null;
+  alertDeliveries: EmailAlertDelivery[];
   preselectedDeal: DealRecord | null;
   onClearPreselectedDeal: () => void;
   onRequestSignIn: () => void;
   onClaimAdded: (claim: UserClaimRecord) => void;
   onClaimDeleted: (claimId: number) => void;
+  onAlertSettingsUpdated: (settings: EmailAlertSettings) => void;
+  onAlertDeliveryLogged: (delivery: EmailAlertDelivery) => void;
   onSelectDeal?: (deal: DealRecord) => void;
 }
 
@@ -75,13 +91,20 @@ const SWEDISH_CHECKLIST = [
 export function PortfolioView({
   deals,
   claims,
+  bookmarks,
+  profile,
   favoriteDealIds,
   isSignedIn,
+  userEmail,
+  alertSettings,
+  alertDeliveries,
   preselectedDeal,
   onClearPreselectedDeal,
   onRequestSignIn,
   onClaimAdded,
   onClaimDeleted,
+  onAlertSettingsUpdated,
+  onAlertDeliveryLogged,
   onSelectDeal,
 }: PortfolioViewProps) {
   const [showForm, setShowForm] = useState(false);
@@ -503,6 +526,29 @@ export function PortfolioView({
           </div>
         )}
       </div>
+
+      {/* Accounting Export (CSV & JSON) */}
+      <AccountingExportSection
+        deals={deals}
+        claims={claims}
+        bookmarks={bookmarks}
+        profile={profile}
+      />
+
+      {/* Email Alert Notifications via Gmail */}
+      <EmailAlertsSection
+        deals={deals}
+        claims={claims}
+        bookmarks={bookmarks}
+        profile={profile}
+        isSignedIn={isSignedIn}
+        userEmail={userEmail}
+        alertSettings={alertSettings}
+        alertDeliveries={alertDeliveries}
+        onRequestSignIn={onRequestSignIn}
+        onAlertSettingsUpdated={onAlertSettingsUpdated}
+        onAlertDeliveryLogged={onAlertDeliveryLogged}
+      />
 
       {/* 24-Month Credit Runway Planner */}
       <RunwayPlannerSection

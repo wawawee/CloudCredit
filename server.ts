@@ -16,15 +16,19 @@ import {
   deleteUserBookmark,
   deleteUserClaim,
   getDealById,
+  getUserAlertSettings,
   getUserProfile,
   listAllDeals,
   listSavedResearchReports,
+  listUserAlertDeliveries,
   listUserBookmarks,
   listUserChatMessages,
   listUserClaims,
   markDealVerified,
+  recordAlertDelivery,
   saveResearchReport,
   updateUserProfile,
+  upsertUserAlertSettings,
   upsertUserBookmark,
 } from './src/db/repository.ts';
 import {
@@ -39,6 +43,7 @@ import {
 } from './src/server/gemini.ts';
 import { isExaConfigured, searchDealsWithExa } from './src/server/exa.ts';
 import { canonicalizeUrl, inferCloudProvider, isSafeHttpUrl } from './src/utils/dealLogic.ts';
+import { isValidEmailAddress, parseThresholdDaysCsv, sanitizeHeaderText } from './src/utils/emailAlerts.ts';
 import {
   CLOUD_PROVIDER_ORDER,
   type ChatModelId,
@@ -707,6 +712,96 @@ async function startServer() {
     }
   });
 
+  app.get('/api/alerts/settings', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const [settings, deliveries] = await Promise.all([
+        getUserAlertSettings(req.user!.uid, req.user!.email ?? ''),
+        listUserAlertDeliveries(req.user!.uid, req.user!.email ?? ''),
+      ]);
+      res.json({ settings, deliveries });
+    } catch (error: unknown) {
+      console.error('GET /api/alerts/settings failed:', error);
+      res
+        .status(500)
+        .json({ error: getErrorMessage(error, 'Kunde inte hämta e-postinställningar.') });
+    }
+  });
+
+  app.put('/api/alerts/settings', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const body = req.body ?? {};
+      const recipientEmail =
+        typeof body.recipientEmail === 'string'
+          ? sanitizeHeaderText(body.recipientEmail)
+          : req.user!.email ?? '';
+
+      if (!isValidEmailAddress(recipientEmail)) {
+        res.status(400).json({ error: 'Ange en giltig mottagaradress för e-post.' });
+        return;
+      }
+
+      const rawThresholds = Array.isArray(body.thresholdDays)
+        ? body.thresholdDays.map((n: unknown) => String(n)).join(',')
+        : '30,14,3';
+      const thresholdDays = parseThresholdDaysCsv(rawThresholds);
+
+      const settings = await upsertUserAlertSettings(req.user!.uid, req.user!.email ?? '', {
+        enabled: body.enabled !== false,
+        recipientEmail,
+        thresholdDays,
+        includeActiveCredits: body.includeActiveCredits !== false,
+        includeFavoriteDeadlines: body.includeFavoriteDeadlines !== false,
+        includeCatalogDeadlines: Boolean(body.includeCatalogDeadlines),
+      });
+      res.json({ settings });
+    } catch (error: unknown) {
+      console.error('PUT /api/alerts/settings failed:', error);
+      res
+        .status(500)
+        .json({ error: getErrorMessage(error, 'Kunde inte spara e-postinställningar.') });
+    }
+  });
+
+  app.post('/api/alerts/log', requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const body = req.body ?? {};
+      const recipientEmail =
+        typeof body.recipientEmail === 'string'
+          ? sanitizeHeaderText(body.recipientEmail)
+          : '';
+      const subject =
+        typeof body.subject === 'string'
+          ? sanitizeHeaderText(body.subject).slice(0, 240)
+          : '';
+      const itemCount =
+        typeof body.itemCount === 'number' && Number.isFinite(body.itemCount) && body.itemCount >= 0
+          ? Math.min(500, Math.round(body.itemCount))
+          : 0;
+      const gmailMessageId =
+        typeof body.gmailMessageId === 'string' && body.gmailMessageId.trim()
+          ? body.gmailMessageId.trim().slice(0, 128)
+          : null;
+
+      if (!isValidEmailAddress(recipientEmail) || !subject) {
+        res.status(400).json({ error: 'Ogiltiga uppgifter för e-postlogg.' });
+        return;
+      }
+
+      const delivery = await recordAlertDelivery(req.user!.uid, req.user!.email ?? '', {
+        recipientEmail,
+        subject,
+        itemCount,
+        gmailMessageId,
+      });
+      res.status(201).json({ delivery });
+    } catch (error: unknown) {
+      console.error('POST /api/alerts/log failed:', error);
+      res
+        .status(500)
+        .json({ error: getErrorMessage(error, 'Kunde inte logga e-postutskicket.') });
+    }
+  });
+
   // =========================================================================
   // 8. Vite Middleware (Dev) or Static Dist (Prod) + Live Transcription WS
   // =========================================================================
@@ -836,13 +931,13 @@ async function startServer() {
     });
   }
 
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
   server.listen(PORT, '0.0.0.0', () => {
-    console.log(`DevDeal Radar server listening on http://0.0.0.0:${PORT}`);
+    console.log(`PEACE LOVE & CLOUD CREDIT server listening on http://0.0.0.0:${PORT}`);
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start DevDeal Radar server:', err);
+  console.error('Failed to start PEACE LOVE & CLOUD CREDIT server:', err);
   process.exit(1);
 });

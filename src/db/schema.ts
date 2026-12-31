@@ -119,11 +119,41 @@ export const userBookmarks = pgTable(
   (table) => [uniqueIndex('user_bookmarks_user_deal_idx').on(table.userId, table.dealId)],
 );
 
+export const alertSettings = pgTable('alert_settings', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id')
+    .references(() => users.id, { onDelete: 'cascade' })
+    .notNull()
+    .unique(),
+  enabled: boolean('enabled').notNull().default(true),
+  recipientEmail: text('recipient_email').notNull(),
+  thresholdDaysCsv: text('threshold_days_csv').notNull().default('30,14,3'),
+  includeActiveCredits: boolean('include_active_credits').notNull().default(true),
+  includeFavoriteDeadlines: boolean('include_favorite_deadlines').notNull().default(true),
+  includeCatalogDeadlines: boolean('include_catalog_deadlines').notNull().default(false),
+  lastSentAt: timestamp('last_sent_at'),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const alertDeliveries = pgTable('alert_deliveries', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id')
+    .references(() => users.id, { onDelete: 'cascade' })
+    .notNull(),
+  recipientEmail: text('recipient_email').notNull(),
+  subject: text('subject').notNull(),
+  itemCount: integer('item_count').notNull().default(0),
+  gmailMessageId: text('gmail_message_id'),
+  sentAt: timestamp('sent_at').defaultNow().notNull(),
+});
+
 export const usersRelations = relations(users, ({ many }) => ({
   claims: many(userClaims),
   bookmarks: many(userBookmarks),
   researchReports: many(researchReports),
   chatMessages: many(chatMessages),
+  alertSettings: many(alertSettings),
+  alertDeliveries: many(alertDeliveries),
 }));
 
 export const dealsRelations = relations(deals, ({ many }) => ({
@@ -163,6 +193,20 @@ export const researchReportsRelations = relations(researchReports, ({ one }) => 
 export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
   user: one(users, {
     fields: [chatMessages.userId],
+    references: [users.id],
+  }),
+}));
+
+export const alertSettingsRelations = relations(alertSettings, ({ one }) => ({
+  user: one(users, {
+    fields: [alertSettings.userId],
+    references: [users.id],
+  }),
+}));
+
+export const alertDeliveriesRelations = relations(alertDeliveries, ({ one }) => ({
+  user: one(users, {
+    fields: [alertDeliveries.userId],
     references: [users.id],
   }),
 }));

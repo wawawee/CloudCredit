@@ -19,12 +19,15 @@ import { auth, authFetch, logOut, signInWithGoogle } from './lib/firebase.ts';
 import type {
   ChatMessageItem,
   DealRecord,
+  EmailAlertDelivery,
+  EmailAlertSettings,
   SavedResearchReport,
   SemanticMatchResult,
   UserBookmarkRecord,
   UserClaimRecord,
   UserProfile,
 } from './types/deals.ts';
+import { buildBundledFallbackDeals } from './utils/bundledDeals.ts';
 import { CatalogView } from './components/CatalogView.tsx';
 import { FavoritesView } from './components/FavoritesView.tsx';
 import { DealInspectorDrawer } from './components/DealInspectorDrawer.tsx';
@@ -127,6 +130,8 @@ export default function App() {
   const [bookmarks, setBookmarks] = useState<UserBookmarkRecord[]>(() => loadLocalBookmarks());
   const [savedReports, setSavedReports] = useState<SavedResearchReport[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessageItem[]>([]);
+  const [alertSettings, setAlertSettings] = useState<EmailAlertSettings | null>(null);
+  const [alertDeliveries, setAlertDeliveries] = useState<EmailAlertDelivery[]>([]);
 
   // Inspector & modals
   const [selectedDeal, setSelectedDeal] = useState<DealRecord | null>(null);
@@ -147,7 +152,7 @@ export default function App() {
   const [semanticLoading, setSemanticLoading] = useState(false);
   const [semanticError, setSemanticError] = useState<string | null>(null);
 
-  // Load deals catalog on boot
+  // Load deals catalog on boot (with resilient bundled fallback so published deployments never show 0 hits)
   useEffect(() => {
     let active = true;
     const fetchDeals = async () => {
@@ -155,16 +160,20 @@ export default function App() {
       setDealsError(null);
       try {
         const res = await fetch('/api/deals');
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Kunde inte hämta katalogen.');
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          throw new Error('Kunde inte hämta katalogen från servern.');
         }
+        const data = await res.json();
+        const serverDeals: DealRecord[] = Array.isArray(data.deals) ? data.deals : [];
         if (active) {
-          setDeals(data.deals ?? []);
+          setDeals(serverDeals.length > 0 ? serverDeals : buildBundledFallbackDeals());
         }
       } catch (err) {
+        console.warn('Falling back to bundled curated catalog:', err);
         if (active) {
-          setDealsError(err instanceof Error ? err.message : 'Kunde inte ladda erbjudanden.');
+          setDeals(buildBundledFallbackDeals());
+          setDealsError(null);
         }
       } finally {
         if (active) setDealsLoading(false);
@@ -183,17 +192,21 @@ export default function App() {
       if (!currentUser) {
         setClaims([]);
         setSavedReports([]);
+        setAlertSettings(null);
+        setAlertDeliveries([]);
         setBookmarks(loadLocalBookmarks());
         return;
       }
       try {
-        const [profileRes, claimsRes, bookmarksRes, reportsRes, chatRes] = await Promise.all([
-          authFetch('/api/profile'),
-          authFetch('/api/claims'),
-          authFetch('/api/bookmarks'),
-          authFetch('/api/research/saved'),
-          authFetch('/api/chat/history'),
-        ]);
+        const [profileRes, claimsRes, bookmarksRes, reportsRes, chatRes, alertsRes] =
+          await Promise.all([
+            authFetch('/api/profile'),
+            authFetch('/api/claims'),
+            authFetch('/api/bookmarks'),
+            authFetch('/api/research/saved'),
+            authFetch('/api/chat/history'),
+            authFetch('/api/alerts/settings'),
+          ]);
         if (profileRes.ok) {
           const d = await profileRes.json();
           if (d.profile) setProfile(d.profile);
@@ -234,6 +247,11 @@ export default function App() {
           if (Array.isArray(d.messages) && d.messages.length > 0) {
             setChatMessages(d.messages);
           }
+        }
+        if (alertsRes.ok) {
+          const d = await alertsRes.json();
+          if (d.settings) setAlertSettings(d.settings);
+          if (Array.isArray(d.deliveries)) setAlertDeliveries(d.deliveries);
         }
       } catch (err) {
         console.error('Failed to sync signed-in user state:', err);
@@ -618,14 +636,23 @@ export default function App() {
             <PortfolioView
               deals={deals}
               claims={claims}
+              bookmarks={bookmarks}
+              profile={profile}
               favoriteDealIds={bookmarks.map((b) => b.dealId)}
               isSignedIn={Boolean(user)}
+              userEmail={user?.email ?? null}
+              alertSettings={alertSettings}
+              alertDeliveries={alertDeliveries}
               preselectedDeal={preselectedClaimDeal}
               onClearPreselectedDeal={() => setPreselectedClaimDeal(null)}
               onRequestSignIn={() => void handleSignIn()}
               onClaimAdded={(claim) => setClaims((prev) => [...prev, claim])}
               onClaimDeleted={(claimId) =>
                 setClaims((prev) => prev.filter((c) => c.id !== claimId))
+              }
+              onAlertSettingsUpdated={(next) => setAlertSettings(next)}
+              onAlertDeliveryLogged={(delivery) =>
+                setAlertDeliveries((prev) => [delivery, ...prev].slice(0, 10))
               }
               onSelectDeal={(deal) => setSelectedDeal(deal)}
             />
